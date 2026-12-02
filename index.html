@@ -743,7 +743,9 @@
         <h1 class="cine-title">MEOW WARRIOR</h1>
         <div class="cine-subtitle">เหมียวนักรบแห่งดันเจี้ยนพาสเทล</div>
         <nav class="cine-nav" aria-label="เมนูหลัก">
-          <button id="btnPlaySolo" class="cine-item primary">เริ่มตะลุยดันเจี้ยน</button>
+          <button id="btnContinueStage" class="cine-item primary" style="display:none;">เล่นต่อด่านล่าสุด (โลก 1 · ด่าน 1/3)</button>
+          <button id="btnPlaySolo" class="cine-item primary">โหมดตะลุยด่าน (Stage)</button>
+          <button id="btnPlayEndless" class="cine-item">โหมดไม่สิ้นสุด (Endless)</button>
           <button id="btnOpenMulti" class="cine-item">เล่นกับเพื่อน Co-op</button>
           <button id="btnOpenChars" class="cine-item">ร้านค้าและแต่งตัว</button>
           <div class="cine-spacer"></div>
@@ -768,8 +770,8 @@
 
         <div class="cine-meta">
           <button id="btnMenuEditName" class="cine-mini-btn" title="กดเพื่อเปลี่ยนชื่อผู้เล่น">ชื่อ: <b id="menuPlayerName" style="color:#B8F2D6;">เหมียว</b> ✎</button>
-          <span class="cine-stat-pill"><b id="menuPermCoins" style="color:#FFE08A;">150</b> เหรียญ</span>
-          <span class="cine-stat-pill">โลก <b id="menuBestWorld" style="color:#FFB7CE;">1</b></span>
+          <span class="cine-stat-pill">ด่าน <b id="menuBestWorld" style="color:#FFB7CE;">1-1</b></span>
+          <span class="cine-stat-pill">Endless <b id="menuBestEndless" style="color:#FFE08A;">1-1</b></span>
           <div style="display:inline-flex;gap:6px;margin-left:auto;">
             <button id="btnMenuFull" class="cine-mini-btn">เต็มจอ</button>
             <button id="btnMenuMute" class="cine-mini-btn">เสียง: เปิด</button>
@@ -801,16 +803,16 @@
             <button id="btnJoinRoom" class="btn btn-mint">เข้าร่วม</button>
           </div>
         </div>
-        <details style="font-size:12px;margin-bottom:6px;">
-          <summary style="cursor:pointer;font-weight:700;">ตัวเลือกเสริม: URL เซิร์ฟเวอร์ WebSocket</summary>
-          <input id="wsUrlInput" type="text" placeholder="wss://your-server.example (เว้นว่าง = เล่นข้ามแท็บเบราว์เซอร์)" style="margin-top:6px;" />
-        </details>
-        <p style="font-size:12px;margin:6px 0 0;opacity:0.8;">เปิดเบราว์เซอร์อีกแท็บแล้วกรอกรหัสห้องเดียวกันเพื่อเล่น Co-op ทันที หรือใส่ URL ของเซิร์ฟเวอร์ Node.js</p>
+        <div style="margin-bottom:8px;">
+          <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:4px;color:#D6C2FF;">URL เซิร์ฟเวอร์ออนไลน์ (Render / Railway — วาง https:// หรือ wss:// ได้เลย)</label>
+          <input id="wsUrlInput" type="text" placeholder="เช่น https://meow-warrior.onrender.com (เว้นว่าง = เล่นข้ามแท็บในเครื่อง)" />
+        </div>
+        <p style="font-size:11.5px;margin:4px 0 0;opacity:0.8;">เล่นข้ามเครื่อง: ใส่ URL เซิร์ฟเวอร์เดียวกันทั้ง 2 เครื่องแล้วกดสร้าง/เข้าร่วมห้อง (ระบบจะจำ URL ไว้ให้อัตโนมัติ)</p>
       </div>
       <div id="lobbyRoomView" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,183,206,0.12);padding:11px 14px;border:1.5px solid rgba(255,183,206,0.38);border-radius:14px;margin-bottom:10px;">
           <div>
-            <div style="font-size:11px;font-weight:800;">รหัสห้อง</div>
+            <div style="font-size:11px;font-weight:800;">รหัสห้อง · <span id="lobbyConnBadge" style="color:#B8F2D6;">กำลังเชื่อมต่อ...</span></div>
             <div id="lobbyCodeDisplay" style="font-size:24px;font-weight:900;letter-spacing:4px;">----</div>
           </div>
           <button id="btnCopyCode" class="btn btn-cream btn-sm">คัดลอกรหัส</button>
@@ -831,7 +833,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h2 style="margin:0;font-size:19px;">ร้านค้าและแต่งตัว</h2>
         <div style="display:flex;gap:8px;align-items:center;">
-          <span class="pill"><span id="charsPermCoins">0</span> เหรียญ</span>
+          <span class="pill" style="font-size:11px;color:#B8F2D6;">ตอบโจทย์เพื่อปลดล็อก</span>
           <button class="btn btn-cream btn-sm" data-nav="menuScreen">กลับ</button>
         </div>
       </div>
@@ -944,7 +946,7 @@
       <div class="bar-wrap" style="height:15px;"><div id="manaFill" class="bar-fill" style="background:#38BDF8;width:100%;"></div><div id="manaText" class="bar-label" style="font-size:10px;">มานา 180 / 180</div></div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;">
         <span class="pill" style="padding:2px 8px;font-size:11px;">ชีวิต: <span id="hudLives">3</span>/3</span>
-        <span class="pill" style="padding:2px 8px;font-size:11px;"><span id="hudCoins">0</span> เหรียญ</span>
+        
       </div>
       <div id="hudBuffBadge" class="pill" style="display:none;background:var(--mint);font-size:11px;padding:2px 8px;"></div>
       <div id="hudComboBadge" class="pill" style="display:none;background:#FEF08A;color:#2C1A07;font-size:12px;padding:2px 10px;"></div>
@@ -1003,6 +1005,25 @@
     </div>
   </div>
 
+  <!-- MATH-TO-BUY SHOP CHALLENGE MODAL (No Money — Harder Math for Rarer Items!) -->
+  <div id="shopMathModal" class="modal-backdrop">
+    <div class="card" style="text-align:center;max-width:460px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span id="shopMathBadge" class="badge" style="background:var(--lavender);">โจทย์ปลดล็อก · 1/2</span>
+        <button id="btnShopMathCancel" class="btn btn-cream btn-sm" style="padding:4px 10px;font-size:11.5px;">ยกเลิก</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
+        <img id="shopMathImg" alt="" style="width:44px;height:44px;object-fit:contain;" />
+        <div style="text-align:left;">
+          <div id="shopMathItemName" style="font-weight:900;font-size:15px;">แมวอัศวิน</div>
+          <div id="shopMathSub" style="font-size:11.5px;opacity:0.8;">ตอบถูกเพื่อปลดล็อกทันที!</div>
+        </div>
+      </div>
+      <p id="shopMathQ" style="font-size:14.5px;font-weight:800;background:rgba(255,183,206,0.12);padding:12px;border:1.5px solid rgba(255,183,206,0.38);color:#FFF7F2;border-radius:14px;margin:0 0 10px;"></p>
+      <div id="shopMathOpts" class="grid-2"></div>
+    </div>
+  </div>
+
   <!-- PORTAL / STAGE / WORLD MATH MODAL -->
   <div id="portalMathModal" class="modal-backdrop">
     <div class="card" style="text-align:center;">
@@ -1040,7 +1061,7 @@
       <h2 style="margin:0 0 12px;">พักเกมชั่วคราว</h2>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button id="btnResumeRun" class="btn btn-mint">เล่นต่อ</button>
-        <button id="btnEndRunNow" class="btn btn-red">จบรอบและเก็บเหรียญถาวร</button>
+        <button id="btnEndRunNow" class="btn btn-red">จบรอบและกลับหน้าเมนู</button>
       </div>
     </div>
   </div>
@@ -1127,6 +1148,10 @@
         if (id === 'lobbyScreen') {
           const inp = document.getElementById('lobbyNameInput');
           if (inp) inp.value = engine.save.playerName || '';
+          const wsInp = document.getElementById('wsUrlInput');
+          if (wsInp && !wsInp.value) {
+            try { wsInp.value = localStorage.getItem('meow_warrior_ws_url') || ''; } catch (_) {}
+          }
         }
         if (id === 'settingsScreen') refreshSettings();
       }
@@ -1177,15 +1202,19 @@
         }
       });
 
-      function playCinematicStart(isCoop, syncedDungeon = null, isHostBroadcast = false) {
+      function playCinematicStart(isCoop, syncedDungeon = null, isHostBroadcast = false, modeOpts = {}) {
         if (cineTransitioning) return;
         cineTransitioning = true;
         clearCineTimers();
         cineSkipFn = null;
 
+        const gameMode = modeOpts.gameMode || 'stage';
+        const sWorld = modeOpts.startWorld || 1;
+        const sStage = modeOpts.startStage || 1;
         const ch = CHARACTERS.find(c => c.id === engine.save.selectedChar) || CHARACTERS[0];
-        const wInfo = (WORLDS && WORLDS[0]) || { name: 'วิหารหินสนธยาพาสเทล' };
-        cineKicker.textContent = isCoop ? 'CO-OP EXPEDITION · WORLD 1 · STAGE 1/3' : 'WORLD 1 · STAGE 1/3';
+        const wInfo = (WORLDS && WORLDS[(sWorld - 1) % WORLDS.length]) || { name: 'วิหารหินสนธยาพาสเทล' };
+        const modeTag = isCoop ? 'CO-OP' : (gameMode === 'endless' ? 'ENDLESS MODE' : 'STAGE MODE');
+        cineKicker.textContent = `${modeTag} · WORLD ${sWorld} · STAGE ${sStage}/3`;
         cineChapterTitle.textContent = wInfo.name;
         cineChapterSub.textContent = `${ch.name} · ออกสู่ดันเจี้ยน`;
 
@@ -1237,7 +1266,7 @@
           menuEl.classList.remove('is-departing');
           showScreen('gameScreen');
           document.getElementById('hud').classList.add('cine-hidden');
-          engine.startRun(isCoop, syncedDungeon, { deferBgm: true, skipBanner: true, startPaused: true });
+          engine.startRun(isCoop, syncedDungeon, { deferBgm: true, skipBanner: true, startPaused: true, gameMode, startWorld: sWorld, startStage: sStage });
           if (isHostBroadcast) {
             engine.mp.broadcastStartRun({ world: 1, stage: 1, dungeon: engine.dungeon });
           }
@@ -1323,6 +1352,7 @@
         },
         onShowPortalMath: showPortalMath,
         onShowPortalMathExplain: showPortalMathExplain,
+        onShowDungeonShopMath: showDungeonShopMath,
         onShowSkillSelection: showSkillModal,
         onRunSummary: showSummary,
         onTutorialStep: handleTutorialStageStep,
@@ -1365,10 +1395,24 @@
       function refreshMenu() {
         const s = engine.save;
         const ch = CHARACTERS.find(c => c.id === s.selectedChar) || CHARACTERS[0];
-        document.getElementById('menuPermCoins').textContent = s.permanentCoins;
         const mName = document.getElementById('menuPlayerName');
         if (mName) mName.textContent = s.playerName || 'เหมียวนักรบ';
-        document.getElementById('menuBestWorld').textContent = s.bestWorld;
+        const cpW = s.checkpointWorld || 1, cpS = s.checkpointStage || 1;
+        document.getElementById('menuBestWorld').textContent = `${cpW}-${cpS}`;
+        const mEnd = document.getElementById('menuBestEndless');
+        if (mEnd) mEnd.textContent = `${s.bestEndlessWorld || 1}-${s.bestEndlessStage || 1}`;
+        const btnCont = document.getElementById('btnContinueStage');
+        const btnSolo = document.getElementById('btnPlaySolo');
+        if (cpW > 1 || cpS > 1) {
+          btnCont.style.display = 'inline-block';
+          btnCont.textContent = `เล่นต่อด่านล่าสุด (โลก ${cpW} · ด่าน ${cpS}/3)`;
+          btnSolo.classList.remove('primary');
+          btnSolo.textContent = 'เริ่มด่านใหม่ (โลก 1 · ด่าน 1/3)';
+        } else {
+          btnCont.style.display = 'none';
+          btnSolo.classList.add('primary');
+          btnSolo.textContent = 'โหมดตะลุยด่าน (Stage)';
+        }
         document.getElementById('menuCatSprite').src = assets[engine.getCharSprite(ch.id, s.selectedVariant)] || '';
         const avBox = document.getElementById('menuAvatarBox');
         avBox.querySelectorAll('.mini-sticker').forEach(el => el.remove());
@@ -1409,7 +1453,6 @@
 
       function refreshChars() {
         const s = engine.save;
-        document.getElementById('charsPermCoins').textContent = s.permanentCoins;
         const vBar = document.getElementById('variantBar');
         const grid = document.getElementById('charsGrid');
         grid.innerHTML = '';
@@ -1448,12 +1491,17 @@
               <div style="font-weight:900;font-size:13px;">${ch.name}</div>
               <div style="font-size:10.5px;opacity:0.8;">${ch.activeSkill.name}</div>
               <button class="btn btn-sm ${owned ? (sel ? 'btn-mint' : 'btn-cream') : 'btn-lav'}" style="width:100%;">
-                ${owned ? (sel ? 'เลือกอยู่' : 'เลือกใช้') : `ปลดล็อก ${ch.cost} เหรียญ`}
+                ${owned ? (sel ? 'เลือกอยู่' : 'เลือกใช้') : getShopChallengeSpec(ch.cost).btnLabel}
               </button>`;
             tile.querySelector('button').addEventListener('click', () => {
               if (owned) { s.selectedChar = ch.id; engine.persistSave(); refreshChars(); }
-              else if (engine.unlockCharacter(ch.id)) { showToast(`ปลดล็อก ${ch.name} สำเร็จ!`); refreshChars(); }
-              else showToast(`ต้องใช้ ${ch.cost} เหรียญถาวร!`);
+              else {
+                startPermanentShopChallenge(ch.name, assets[sprKey] || '', ch.cost, () => {
+                  engine.unlockCharacter(ch.id);
+                  showToast(`ปลดล็อก ${ch.name} สำเร็จ!`);
+                  refreshChars();
+                });
+              }
             });
             grid.appendChild(tile);
           });
@@ -1468,17 +1516,18 @@
               <div style="font-weight:900;font-size:12.5px;">${cos.name}</div>
               <div style="font-size:10px;opacity:0.78;">${owned ? 'ปลดล็อกแล้ว · แต่งตัวได้เลย' : 'ของตกแต่งสวยงามเท่านั้น'}</div>
               <button class="btn btn-sm ${owned ? 'btn-mint' : 'btn-lav'}" style="width:100%;">
-                ${owned ? 'ไปแปะแต่งตัว →' : `ซื้อ ${cos.cost} เหรียญ`}
+                ${owned ? 'ไปแปะแต่งตัว →' : getShopChallengeSpec(cos.cost).btnLabel}
               </button>`;
             tile.querySelector('button').addEventListener('click', () => {
               if (owned) {
                 charTab = 'cosmetics';
                 addStickerToCat(cos.id);
-              } else if (engine.unlockCosmetic(cos.id)) {
-                showToast(`ซื้อ ${cos.name} สำเร็จ! ไปแปะแต่งตัวได้เลย`);
-                refreshChars();
               } else {
-                showToast(`ต้องใช้ ${cos.cost} เหรียญถาวร!`);
+                startPermanentShopChallenge(cos.name, assets[cos.sprite] || '', cos.cost, () => {
+                  engine.unlockCosmetic(cos.id);
+                  showToast(`ปลดล็อก ${cos.name} สำเร็จ! ไปแปะแต่งตัวได้เลย`);
+                  refreshChars();
+                });
               }
             });
             grid.appendChild(tile);
@@ -1497,16 +1546,17 @@
               <div style="font-weight:900;font-size:12.5px;">${cos.name}</div>
               <div style="font-size:10px;opacity:0.78;">${equippedCount > 0 ? `แปะอยู่ ${equippedCount} ชิ้น` : 'ลากวาง + ปรับ Z-Index ได้'}</div>
               <button class="btn btn-sm ${owned ? (equippedCount > 0 ? 'btn-mint' : 'btn-cream') : 'btn-lav'}" style="width:100%;">
-                ${owned ? (equippedCount > 0 ? '+ แปะเพิ่ม' : 'แปะลงตัวแมว') : `ซื้อ ${cos.cost} เหรียญ`}
+                ${owned ? (equippedCount > 0 ? '+ แปะเพิ่ม' : 'แปะลงตัวแมว') : getShopChallengeSpec(cos.cost).btnLabel}
               </button>`;
             tile.querySelector('button').addEventListener('click', () => {
               if (owned) {
                 addStickerToCat(cos.id);
-              } else if (engine.unlockCosmetic(cos.id)) {
-                addStickerToCat(cos.id);
-                showToast(`ซื้อและแปะ ${cos.name} แล้ว! ลากจัดตำแหน่งได้เลย`);
               } else {
-                showToast(`ต้องใช้ ${cos.cost} เหรียญถาวร!`);
+                startPermanentShopChallenge(cos.name, assets[cos.sprite] || '', cos.cost, () => {
+                  engine.unlockCosmetic(cos.id);
+                  addStickerToCat(cos.id);
+                  showToast(`ปลดล็อกและแปะ ${cos.name} แล้ว! ลากจัดตำแหน่งได้เลย`);
+                });
               }
             });
             grid.appendChild(tile);
@@ -1772,6 +1822,18 @@
         document.getElementById('lobbyRoomView').style.display = inRoom ? 'block' : 'none';
         if (!inRoom) return;
         document.getElementById('lobbyCodeDisplay').textContent = st.roomCode;
+        const cBadge = document.getElementById('lobbyConnBadge');
+        if (cBadge) {
+          const statusMap = {
+            connected: ['ออนไลน์ (เชื่อมต่อแล้ว)', '#6EE7B7'],
+            connecting: ['กำลังเชื่อมต่อเซิร์ฟเวอร์...', '#FDE047'],
+            local: ['โหมดข้ามแท็บในเครื่องเดียวกัน', '#D6C2FF'],
+            error: ['เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', '#FDA4AF']
+          };
+          const [txt, col] = statusMap[st.connStatus] || statusMap.local;
+          cBadge.textContent = txt;
+          cBadge.style.color = col;
+        }
         document.getElementById('btnStartCoop').style.display = st.isHost ? 'inline-flex' : 'none';
         const slots = document.getElementById('lobbySlots');
         slots.innerHTML = '';
@@ -1800,9 +1862,9 @@
         document.getElementById('manaFill').style.width = `${Math.max(0, (h.mana / Math.max(1, h.maxMana)) * 100)}%`;
         document.getElementById('manaText').textContent = `มานา ${Math.floor(h.mana)} / ${h.maxMana}`;
         document.getElementById('hudLives').textContent = h.lives;
-        document.getElementById('hudCoins').textContent = h.coins;
         const waveTag = (h.roomLocked && h.totalWaves > 1 && h.currentWave > 0) ? ` · ระลอก ${h.currentWave}/${h.totalWaves}` : '';
-        document.getElementById('hudStagePill').textContent = `โลก ${h.world} · ด่าน ${h.stage}/3 · ${ROOM_TYPE_LABELS[h.roomType] || h.roomType}${waveTag}`;
+        const modePrefix = h.gameMode === 'endless' ? '∞ ' : '';
+        document.getElementById('hudStagePill').textContent = `${modePrefix}โลก ${h.world} · ด่าน ${h.stage}/3 · ${ROOM_TYPE_LABELS[h.roomType] || h.roomType}${waveTag}`;
 
         const buff = document.getElementById('hudBuffBadge');
         if (h.buffTimer > 0) {
@@ -2018,14 +2080,20 @@
       function showSummary(sum) {
         document.getElementById('combatMathBar').classList.remove('show');
         document.getElementById('pauseModal').classList.remove('active');
-        document.getElementById('summaryTitle').textContent = sum.exitedEarly ? 'จบรอบและเก็บเหรียญแล้ว!' : 'พ่ายแพ้ — บันทึกเหรียญแล้ว!';
+        document.getElementById('summaryTitle').textContent = sum.victory
+          ? '🎉 ชนะครบทุกด่านแล้ว!'
+          : (sum.exitedEarly ? 'บันทึกจุดเช็กพอยต์แล้ว!' : 'พ่ายแพ้ — บันทึกความคืบหน้าแล้ว!');
+        const modeTxt = sum.gameMode === 'endless' ? 'โหมดไม่สิ้นสุด (Endless)' : 'โหมดตะลุยด่าน (Stage)';
+        const cpLine = sum.gameMode === 'stage' && !sum.victory
+          ? `<div>จุดเช็กพอยต์ล่าสุด: <b style="color:#B8F2D6;">โลก ${sum.checkpointWorld} · ด่าน ${sum.checkpointStage}/3</b> (เล่นต่อได้จากหน้าหลัก)</div>`
+          : '';
         document.getElementById('summaryStats').innerHTML = `
-          <div>ไปถึง: <b>โลก ${sum.world} — ด่าน ${sum.stage}</b></div>
+          <div>โหมดที่เล่น: <b>${modeTxt}</b></div>
+          <div>ไปถึง: <b>โลก ${sum.world} — ด่าน ${sum.stage}/3</b></div>
+          ${cpLine}
           <div>กำจัดโจรหนู: <b>${sum.kills} ตัว</b> · เคลียร์ห้อง: <b>${sum.roomsCleared} ห้อง</b></div>
           <div>ปราบบอสประจำโลก: <b>${sum.bossesDefeated} ตัว</b></div>
-          <div>ตอบคณิตศาสตร์ถูก: <b>${sum.mathCorrect}/${sum.mathTotal} ข้อ</b></div>
-          <div>เหรียญที่โอนเข้ากระเป๋าถาวร: <b>+${sum.transferredCoins} เหรียญ</b></div>
-          <div>ยอดเหรียญถาวรทั้งหมด: <b>${sum.permanentCoins} เหรียญ</b></div>`;
+          <div>ตอบคณิตศาสตร์ถูก: <b>${sum.mathCorrect}/${sum.mathTotal} ข้อ</b></div>`;
         document.getElementById('summaryModal').classList.add('active');
       }
 
@@ -2088,8 +2156,119 @@
       document.getElementById('btnMenuMute').addEventListener('click', () => {
         engine.audio.setMuted(!engine.audio.muted); refreshMenu();
       });
+      // === MATH-TO-BUY SHOP CHALLENGE CONTROLLER ===
+      function getShopChallengeSpec(cost) {
+        if (cost <= 120) return { diff: 'easy', need: 1, label: 'ระดับง่าย', btnLabel: 'ตอบโจทย์ง่าย (1 ข้อ)' };
+        if (cost <= 350) return { diff: 'medium', need: 2, label: 'ระดับกลาง', btnLabel: 'ตอบโจทย์กลาง (2 ข้อ)' };
+        if (cost <= 500) return { diff: 'hard', need: 2, label: 'ระดับยาก', btnLabel: 'ตอบโจทย์ยาก (2 ข้อ)' };
+        return { diff: 'extreme', need: 3, label: 'ระดับสุดโหด', btnLabel: 'ตอบโจทย์สุดโหด (3 ข้อ)' };
+      }
+
+      let shopCancelFn = null;
+      document.getElementById('btnShopMathCancel').addEventListener('click', () => {
+        document.getElementById('shopMathModal').classList.remove('active');
+        if (shopCancelFn) { const cb = shopCancelFn; shopCancelFn = null; cb(); }
+      });
+
+      function startPermanentShopChallenge(itemName, imgSrc, cost, onUnlock) {
+        const spec = getShopChallengeSpec(cost);
+        const used = new Set();
+        let solved = 0;
+
+        const askNext = () => {
+          const q = window.MeowMath.getShopQuestion(spec.diff, used);
+          used.add(q.id);
+          shopCancelFn = null;
+          document.getElementById('shopMathBadge').textContent = `${spec.label} · ข้อ ${solved + 1}/${spec.need}`;
+          document.getElementById('shopMathImg').src = imgSrc || '';
+          document.getElementById('shopMathItemName').textContent = itemName;
+          document.getElementById('shopMathSub').textContent = `ตอบถูกครบ ${spec.need} ข้อเพื่อปลดล็อกฟรี!`;
+          document.getElementById('shopMathQ').textContent = q.q;
+          const opts = document.getElementById('shopMathOpts');
+          opts.innerHTML = '';
+          q.choices.forEach((c, idx) => {
+            const b = document.createElement('button');
+            b.className = 'btn btn-lav';
+            b.textContent = c;
+            b.addEventListener('click', () => {
+              document.getElementById('shopMathModal').classList.remove('active');
+              if (idx === q.ans) {
+                engine.audio.play('math_ok');
+                solved++;
+                if (solved >= spec.need) {
+                  onUnlock();
+                } else {
+                  showToast(`ถูกต้อง! เหลืออีก ${spec.need - solved} ข้อ`);
+                  askNext();
+                }
+              } else {
+                engine.audio.play('math_wrong');
+                showPortalMathExplain({
+                  question: q.q,
+                  correctAnswer: q.choices[q.ans],
+                  explain: q.explain || `คำตอบที่ถูกต้องคือ ${q.choices[q.ans]}`,
+                  penMsg: 'ตอบผิด — ลองใหม่อีกครั้งได้เลย!'
+                }, () => {});
+              }
+            });
+            opts.appendChild(b);
+          });
+          document.getElementById('shopMathModal').classList.add('active');
+        };
+        askNext();
+      }
+
+      function showDungeonShopMath(obj, diff, q, onResult) {
+        const dLabel = { easy: 'โจทย์ง่าย', medium: 'โจทย์กลาง', hard: 'โจทย์ยาก', extreme: 'โจทย์สุดโหด' }[diff] || 'โจทย์ง่าย';
+        document.getElementById('shopMathBadge').textContent = `ร้านค้าดันเจี้ยน · ${dLabel}`;
+        document.getElementById('shopMathImg').src = assets[obj.sprite] || '';
+        document.getElementById('shopMathItemName').textContent = obj.label;
+        document.getElementById('shopMathSub').textContent = 'ตอบถูก 1 ข้อ รับไอเทมนี้ไปใช้เลย!';
+        document.getElementById('shopMathQ').textContent = q.q;
+        shopCancelFn = () => {
+          engine.paused = false;
+          engine.lastTime = performance.now();
+        };
+        const opts = document.getElementById('shopMathOpts');
+        opts.innerHTML = '';
+        q.choices.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-lav';
+          b.textContent = c;
+          b.addEventListener('click', () => {
+            shopCancelFn = null;
+            document.getElementById('shopMathModal').classList.remove('active');
+            if (idx === q.ans) {
+              engine.audio.play('math_ok');
+              onResult(true);
+            } else {
+              engine.audio.play('math_wrong');
+              showPortalMathExplain({
+                question: q.q,
+                correctAnswer: q.choices[q.ans],
+                explain: q.explain || `คำตอบที่ถูกต้องคือ ${q.choices[q.ans]}`,
+                penMsg: 'ตอบผิด — อดได้รับไอเทมชิ้นนี้'
+              }, () => onResult(false));
+            }
+          });
+          opts.appendChild(b);
+        });
+        document.getElementById('shopMathModal').classList.add('active');
+      }
+
+      document.getElementById('btnContinueStage').addEventListener('click', () => {
+        const cpW = engine.save.checkpointWorld || 1;
+        const cpS = engine.save.checkpointStage || 1;
+        playCinematicStart(false, null, false, { gameMode: 'stage', startWorld: cpW, startStage: cpS });
+      });
       document.getElementById('btnPlaySolo').addEventListener('click', () => {
-        playCinematicStart(false, null, false);
+        engine.save.checkpointWorld = 1;
+        engine.save.checkpointStage = 1;
+        engine.persistSave();
+        playCinematicStart(false, null, false, { gameMode: 'stage', startWorld: 1, startStage: 1 });
+      });
+      document.getElementById('btnPlayEndless').addEventListener('click', () => {
+        playCinematicStart(false, null, false, { gameMode: 'endless', startWorld: 1, startStage: 1 });
       });
       document.getElementById('btnOpenMulti').addEventListener('click', () => showScreen('lobbyScreen'));
       const CUTE_CAT_NAMES = ['เหมียวส้ม', 'เหมียวมิ้นต์', 'เหมียวซากุระ', 'เหมียวลาเต้', 'เหมียวโมจิ', 'เหมียวทูน่า', 'เหมียวนินจา', 'เหมียวพุดดิ้ง', 'เหมียวคุกกี้', 'เหมียวดารา'];
@@ -2134,6 +2313,9 @@
       document.getElementById('tabShopCos').addEventListener('click', () => { charTab = 'shop_cos'; refreshChars(); });
       document.getElementById('tabCosmetics').addEventListener('click', () => { charTab = 'cosmetics'; refreshChars(); });
 
+      document.getElementById('wsUrlInput').addEventListener('input', e => {
+        try { localStorage.setItem('meow_warrior_ws_url', e.target.value.trim()); } catch (_) {}
+      });
       document.getElementById('btnCreateRoom').addEventListener('click', () => {
         const typed = document.getElementById('lobbyNameInput').value.trim();
         if (!typed) {
@@ -2415,7 +2597,7 @@
       function handleTutorialStageComplete() {
         btnSkipTutStage.classList.remove('show');
         hideCoach();
-        showToast('ผ่านด่านสอนเล่น! รับโบนัส +30 เหรียญถาวร');
+        showToast('ผ่านด่านสอนเล่นเรียบร้อย!');
         showScreen('menuScreen');
         engine.audio.fadeInBgm('menu', 700);
         // Now run the short interactive Menu & Shop Spotlight Tour!
@@ -2453,7 +2635,7 @@
           screen: 'charsScreen',
           tab: 'shop_cos',
           targetId: 'tabCosmetics',
-          msg: 'ซื้อโบว์ มงกุฎ แว่นตาได้ที่นี่ ต่อไปแตะ <b>แต่งตัวแปะสติ๊กเกอร์</b> เพื่อลองวางของ!',
+          msg: 'ปลดล็อกโบว์ มงกุฎ แว่นตาด้วยการตอบโจทย์ได้ที่นี่ ต่อไปแตะ <b>แต่งตัวแปะสติ๊กเกอร์</b> เพื่อลองวางของ!',
           hint: 'แตะที่แท็บแต่งตัว',
           clickAdvances: true
         },

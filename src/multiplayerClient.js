@@ -1,7 +1,17 @@
 // MEOW WARRIOR — Dual-Transport Real Multiplayer System
-// Supports: (1) Zero-setup multi-tab BroadcastChannel co-op (works in browser & Canvas)
+// Supports: (1) Zero-setup multi-tab BroadcastChannel co-op (same browser)
 //           (2) Authoritative WebSocket Server (server/index.js) for online 4-player co-op
 (function (root) {
+  function normalizeWsUrl(raw) {
+    const s = (raw || '').trim();
+    if (!s) return '';
+    if (/^wss?:\/\//i.test(s)) return s;
+    if (/^https:\/\//i.test(s)) return s.replace(/^https:\/\//i, 'wss://');
+    if (/^http:\/\//i.test(s)) return s.replace(/^http:\/\//i, 'ws://');
+    if (/^(localhost|127\.0\.0\.1|192\.168\.|10\.)/i.test(s)) return 'ws://' + s;
+    return 'wss://' + s;
+  }
+
   class MultiplayerClient {
     constructor() {
       this.playerId = 'p_' + Math.random().toString(36).slice(2, 8);
@@ -9,10 +19,13 @@
       this.roomCode = null;
       this.isHost = false;
       this.transport = 'local'; // 'local' (BroadcastChannel) | 'ws'
+      this.connStatus = 'idle'; // 'idle' | 'connecting' | 'connected' | 'local' | 'error'
       this.channel = null;
       this.ws = null;
-      this.players = new Map(); // id -> { id, name, charId, variantId, cosmeticId, ready, x, y, hp, maxHp, lives, downed, eliminated, weaponId, vx, vy }
-      this.processedEvents = new Set(); // Prevents duplicate shared reward crediting
+      this._pingTimer = null;
+      this._outQueue = [];
+      this.players = new Map();
+      this.processedEvents = new Set();
       this.handlers = {};
     }
 
@@ -74,26 +87,61 @@
         eliminated: false
       });
       this._connect(wsUrl, 'join', profile);
+      this.emitLocal('lobby_update', this.getLobbyState());
       return true;
     }
 
-    _connect(wsUrl, action, profile) {
-      if (wsUrl && /^wss?:\/\//i.test(wsUrl)) {
+    _connect(rawWsUrl, action, profile) {
+      const wsUrl = normalizeWsUrl(rawWsUrl);
+      if (wsUrl) {
         try {
           this.transport = 'ws';
-          this.ws = new WebSocket(wsUrl);
-          this.ws.onopen = () => {
-            this.send({ type: action === 'create' ? 'create_room' : 'join_room', roomCode: this.roomCode, player: this.players.get(this.playerId) });
+          this.connStatus = 'connecting';
+          this._outQueue = [];
+          const ws = new WebSocket(wsUrl);
+          this.ws = ws;
+          ws.onopen = () => {
+            if (this.ws !== ws) return;
+            this.connStatus = 'connected';
+            this.send({
+              type: action === 'create' ? 'create_room' : 'join_room',
+              roomCode: this.roomCode,
+              player: this.players.get(this.playerId)
+            });
+            while (this._outQueue.length) {
+              const queued = this._outQueue.shift();
+              try { ws.send(JSON.stringify(queued)); } catch (_) {}
+            }
+            if (this._pingTimer) clearInterval(this._pingTimer);
+            this._pingTimer = setInterval(() => {
+              if (this.ws && this.ws.readyState === 1) this.send({ type: 'ping' });
+            }, 20000);
+            this.emitLocal('lobby_update', this.getLobbyState());
           };
-          this.ws.onmessage = ev => {
+          ws.onmessage = ev => {
             try { this._handleMessage(JSON.parse(ev.data)); } catch (_) {}
           };
-          this.ws.onerror = () => this.emitLocal('net_error', 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังสลับไปโหมดเล่นร่วมกันในเบราว์เซอร์แทน');
+          ws.onerror = () => {
+            if (this.ws !== ws) return;
+            this.connStatus = 'error';
+            this.emitLocal('net_error', 'เชื่อมต่อเซิร์ฟเวอร์ WebSocket ไม่ได้ (ถ้าใช้ Render Free อาจกำลังปลุกเซิร์ฟเวอร์ ลองกดใหม่อีกครั้งใน 30 วิ)');
+            this.emitLocal('lobby_update', this.getLobbyState());
+          };
+          ws.onclose = () => {
+            if (this.ws !== ws) return;
+            if (this._pingTimer) { clearInterval(this._pingTimer); this._pingTimer = null; }
+            if (this.connStatus === 'connected') {
+              this.connStatus = 'error';
+              this.emitLocal('net_error', 'การเชื่อมต่อกับเซิร์ฟเวอร์ถูกตัดขาด');
+              this.emitLocal('lobby_update', this.getLobbyState());
+            }
+          };
           return;
         } catch (_) {}
       }
-      // Browser BroadcastChannel real multi-tab co-op
+      // Browser BroadcastChannel real multi-tab co-op (same device/browser)
       this.transport = 'local';
+      this.connStatus = 'local';
       if (typeof BroadcastChannel !== 'undefined') {
         this.channel = new BroadcastChannel('meow_warrior_room_' + this.roomCode);
         this.channel.onmessage = ev => this._handleMessage(ev.data);
@@ -105,8 +153,12 @@
 
     send(msg) {
       const packet = { ...msg, senderId: this.playerId, roomCode: this.roomCode };
-      if (this.transport === 'ws' && this.ws && this.ws.readyState === 1) {
-        this.ws.send(JSON.stringify(packet));
+      if (this.transport === 'ws' && this.ws) {
+        if (this.ws.readyState === 1) {
+          this.ws.send(JSON.stringify(packet));
+        } else if (this.ws.readyState === 0) {
+          this._outQueue.push(packet);
+        }
       } else if (this.channel) {
         this.channel.postMessage(packet);
       }
@@ -117,6 +169,7 @@
       if (!me) return;
       me.ready = !!ready;
       if (profile) {
+        me.name = profile.name || me.name;
         me.charId = profile.charId;
         me.variantId = profile.variantId;
         me.cosmeticId = profile.cosmeticId;
@@ -155,7 +208,18 @@
     }
 
     _handleMessage(msg) {
-      if (!msg || msg.senderId === this.playerId) return;
+      if (!msg) return;
+      if (msg.type === 'pong') return;
+      if (msg.type === 'net_error') {
+        const errTxt = msg.error === 'Room not found'
+          ? 'ไม่พบห้องนี้ — ตรวจสอบรหัสห้องและลิงก์เซิร์ฟเวอร์ให้ตรงกัน!'
+          : (msg.error === 'Room is full (max 4 players)' ? 'ห้องเต็มแล้ว (สูงสุด 4 คน)' : (msg.error || 'เกิดข้อผิดพลาดในการเชื่อมต่อ'));
+        this.leaveRoom();
+        this.emitLocal('net_error', errTxt);
+        this.emitLocal('lobby_update', this.getLobbyState());
+        return;
+      }
+      if (msg.senderId === this.playerId) return;
       switch (msg.type) {
         case 'join_request':
           if (this.isHost && this.players.size < 4) {
@@ -166,13 +230,17 @@
           break;
         case 'lobby_sync':
           this.players.clear();
-          for (const p of msg.players) this.players.set(p.id, p);
+          for (const p of (msg.players || [])) this.players.set(p.id, p);
+          const me = this.players.get(this.playerId);
+          if (me) this.isHost = !!me.isHost;
           this.emitLocal('lobby_update', this.getLobbyState());
           break;
         case 'player_update':
           if (this.players.has(msg.player.id) || this.players.size < 4) {
             this.players.set(msg.player.id, msg.player);
-            if (this.isHost) this.send({ type: 'lobby_sync', players: Array.from(this.players.values()) });
+            if (this.isHost && this.transport === 'local') {
+              this.send({ type: 'lobby_sync', players: Array.from(this.players.values()) });
+            }
             this.emitLocal('lobby_update', this.getLobbyState());
           }
           break;
@@ -210,28 +278,34 @@
         isHost: this.isHost,
         playerId: this.playerId,
         players: Array.from(this.players.values()),
-        transport: this.transport
+        transport: this.transport,
+        connStatus: this.connStatus
       };
     }
 
     leaveRoom() {
+      if (this._pingTimer) { clearInterval(this._pingTimer); this._pingTimer = null; }
       if (this.roomCode) {
         this.send({ type: 'player_leave' });
       }
       if (this.channel) {
-        this.channel.close();
+        try { this.channel.close(); } catch (_) {}
         this.channel = null;
       }
       if (this.ws) {
-        try { this.ws.close(); } catch (_) {}
+        const oldWs = this.ws;
         this.ws = null;
+        try { oldWs.close(); } catch (_) {}
       }
+      this._outQueue = [];
       this.roomCode = null;
       this.isHost = false;
+      this.connStatus = 'idle';
       this.players.clear();
     }
   }
 
+  MultiplayerClient.normalizeWsUrl = normalizeWsUrl;
   if (typeof module !== 'undefined' && module.exports) module.exports = MultiplayerClient;
   else root.MeowMultiplayer = MultiplayerClient;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -56,6 +56,7 @@
       this.tutStep = 0;
       this.tutMoveDist = 0;
       this.tutUsedSkill = false;
+      this.gameMode = 'stage'; // 'stage' | 'endless'
       this.world = 1;
       this.stage = 1;
       this.dungeon = null;
@@ -111,6 +112,10 @@
         playerName: 'เหมียว_' + Math.floor(100 + Math.random() * 900),
         bestWorld: 1,
         bestKills: 0,
+        checkpointWorld: 1,
+        checkpointStage: 1,
+        bestEndlessWorld: 1,
+        bestEndlessStage: 1,
         discoveredWeapons: ['cat_claws'],
         muted: false,
         tutorialSeen: false
@@ -250,8 +255,6 @@
     unlockCharacter(charId) {
       const ch = CHARACTERS.find(c => c.id === charId);
       if (!ch || this.save.unlockedChars.includes(charId)) return false;
-      if (this.save.permanentCoins < ch.cost) return false;
-      this.save.permanentCoins -= ch.cost;
       this.save.unlockedChars.push(charId);
       this.save.selectedChar = charId;
       this.persistSave();
@@ -262,12 +265,10 @@
     unlockCosmetic(cosId) {
       const cos = COSMETICS.find(c => c.id === cosId);
       if (!cos || this.save.unlockedCosmetics.includes(cosId)) return false;
-      if (this.save.permanentCoins < cos.cost) return false;
-      this.save.permanentCoins -= cos.cost;
       this.save.unlockedCosmetics.push(cosId);
       this.save.selectedCosmetic = cosId;
       this.persistSave();
-      this.audio.play('coin');
+      this.audio.play('clear');
       return true;
     }
 
@@ -276,8 +277,11 @@
       this.isTutorial = false;
       this.isMultiplayer = isMultiplayer;
       this._syncedDungeon = syncedDungeon;
-      this.world = 1;
-      this.stage = 1;
+      this.gameMode = opts.gameMode === 'endless' ? 'endless' : 'stage';
+      const initWorld = Math.max(1, opts.startWorld || 1);
+      const initStage = Math.max(1, Math.min(3, opts.startStage || 1));
+      this.world = initWorld;
+      this.stage = initStage;
       this.runCoins = 0;
       this.manaWarnCd = 0;
       this.kills = 0;
@@ -350,7 +354,7 @@
         }
       };
 
-      this._loadStage(1, 1, opts);
+      this._loadStage(initWorld, initStage, opts);
       this.running = true;
       this.paused = !!opts.startPaused;
       this.lastTime = performance.now();
@@ -488,7 +492,7 @@
       } else if (this.tutStep === 3) {
         if (!this.combatMathActive) {
           this.tutStep = 4;
-          this.addFloat(this.player.x, this.player.y - 40, 'ผ่านด่านสอนเล่น! +30 เหรียญ!', '#FDE047', true);
+          this.addFloat(this.player.x, this.player.y - 40, 'ผ่านด่านสอนเล่นเรียบร้อย!', '#FDE047', true);
           setTimeout(() => {
             if (this.isTutorial) {
               this.stopTutorialRun(true);
@@ -502,6 +506,21 @@
     _loadStage(world, stage, opts = {}) {
       this.world = world;
       this.stage = stage;
+      if (!this.isTutorial) {
+        if (this.gameMode === 'stage') {
+          this.save.checkpointWorld = world;
+          this.save.checkpointStage = stage;
+          this.save.bestWorld = Math.max(this.save.bestWorld || 1, world);
+        } else {
+          const prevDepth = ((this.save.bestEndlessWorld || 1) - 1) * 3 + (this.save.bestEndlessStage || 1);
+          const curDepth = (world - 1) * 3 + stage;
+          if (curDepth > prevDepth) {
+            this.save.bestEndlessWorld = world;
+            this.save.bestEndlessStage = stage;
+          }
+        }
+        this.persistSave();
+      }
       if (this._syncedDungeon) {
         this.dungeon = this._syncedDungeon;
         this._syncedDungeon = null;
@@ -792,7 +811,10 @@
         for (const obj of room.interactables) {
           if (Math.hypot(obj.x - px, obj.y - py) > 76) continue;
           if (obj.kind === 'chest' && !obj.opened) return { kind: 'chest', shortLabel: 'เปิดหีบ', prompt: 'เปิดหีบสมบัติ' };
-          if (obj.kind === 'shop_item' && !obj.bought) return { kind: 'shop_item', shortLabel: 'ซื้อของ', prompt: `ซื้อ ${obj.label} (${obj.cost} เหรียญ)` };
+          if (obj.kind === 'shop_item' && !obj.bought) {
+            const dLbl = { easy: 'โจทย์ง่าย', medium: 'โจทย์กลาง', hard: 'โจทย์ยาก', extreme: 'โจทย์สุดโหด' }[obj.diff || 'easy'] || 'โจทย์ง่าย';
+            return { kind: 'shop_item', shortLabel: 'ตอบซื้อ', prompt: `รับ ${obj.label} (${dLbl})` };
+          }
           if (obj.kind === 'rest_statue' && !obj.used) return { kind: 'rest_statue', shortLabel: 'พักฟื้น', prompt: 'พักที่รูปปั้นแมว' };
         }
       }
@@ -846,23 +868,40 @@
             return true;
           }
           if (obj.kind === 'shop_item' && !obj.bought) {
-            if (this.runCoins < obj.cost) {
-              this.addFloat(obj.x, obj.y - 24, `ต้องใช้ ${obj.cost} เหรียญ`, '#FB7185');
-              this.audio.play('math_wrong');
-              return true;
+            const diff = obj.diff || 'easy';
+            const grantItem = () => {
+              obj.bought = true;
+              if (obj.itemType === 'heal') {
+                this.player.hp = Math.min(this.player.maxHp, this.player.hp + 50);
+                this.player.mana = Math.min(this.player.maxMana, this.player.mana + 60);
+                this.addFloat(this.player.x, this.player.y - 24, '+50 เลือด +60 มานา!', '#38BDF8');
+              } else if (obj.itemType === 'weapon') {
+                this._grantWeapon(obj.weaponId);
+                this.addFloat(this.player.x, this.player.y - 24, `ได้รับ ${WEAPONS[obj.weaponId].name}!`, '#FBBF24');
+              }
+              this.audio.play('clear');
+              this._emitHud();
+            };
+            if (this.ui.onShowDungeonShopMath) {
+              this.paused = true;
+              this.actionHeld = false;
+              const q = root.MeowMath.getShopQuestion(diff);
+              this.ui.onShowDungeonShopMath(obj, diff, q, (passed) => {
+                this.paused = false;
+                this.lastTime = performance.now();
+                if (passed) {
+                  this.mathTotal++; this.mathCorrect++;
+                  grantItem();
+                } else {
+                  this.mathTotal++;
+                  obj.bought = true;
+                  this.addFloat(obj.x, obj.y - 24, 'ตอบผิด — อดได้ชิ้นนี้!', '#FB7185');
+                  this._emitHud();
+                }
+              });
+            } else {
+              grantItem();
             }
-            this.runCoins -= obj.cost;
-            obj.bought = true;
-            if (obj.itemType === 'heal') {
-              this.player.hp = Math.min(this.player.maxHp, this.player.hp + 50);
-              this.player.mana = Math.min(this.player.maxMana, this.player.mana + 60);
-              this.addFloat(px, py - 24, '+50 เลือด +60 มานา!', '#38BDF8');
-            } else if (obj.itemType === 'weapon') {
-              this._grantWeapon(obj.weaponId);
-              this.addFloat(px, py - 24, `สวมใส่ ${WEAPONS[obj.weaponId].name}!`, '#FBBF24');
-            }
-            this.audio.play('coin');
-            this._emitHud();
             return true;
           }
           if (obj.kind === 'rest_statue' && !obj.used) {
@@ -1047,6 +1086,13 @@
       this.pendingTransition = null;
       this.paused = false;
       this.lastTime = performance.now();
+      if (this.gameMode === 'stage' && kind === 'world' && this.world >= 4) {
+        this.save.checkpointWorld = 1;
+        this.save.checkpointStage = 1;
+        this.persistSave();
+        this.endRun(false, true);
+        return;
+      }
       if (kind === 'world') {
         this.world += 1;
         this.stage = 1;
@@ -2213,22 +2259,23 @@
       this.shakeMag = Math.max(this.shakeMag, mag);
     }
 
-    endRun(exitedEarly = false) {
+    endRun(exitedEarly = false, victory = false) {
       this.running = false;
       if (this.rafId) cancelAnimationFrame(this.rafId);
       this.audio.stopBgm();
-      const transferred = this.runCoins;
-      this.save.permanentCoins += transferred;
-      this.save.bestWorld = Math.max(this.save.bestWorld, this.world);
-      this.save.bestKills = Math.max(this.save.bestKills, this.kills);
+      this.save.bestWorld = Math.max(this.save.bestWorld || 1, this.world);
+      this.save.bestKills = Math.max(this.save.bestKills || 0, this.kills);
       this.persistSave();
 
       this.ui.onRunSummary && this.ui.onRunSummary({
         exitedEarly,
+        victory,
+        gameMode: this.gameMode,
         world: this.world, stage: this.stage,
+        checkpointWorld: this.save.checkpointWorld || 1,
+        checkpointStage: this.save.checkpointStage || 1,
         kills: this.kills, roomsCleared: this.roomsCleared, bossesDefeated: this.bossesDefeated,
         mathCorrect: this.mathCorrect, mathTotal: this.mathTotal,
-        transferredCoins: transferred, permanentCoins: this.save.permanentCoins,
         durationSec: Math.round((performance.now() - this.runStartTime) / 1000)
       });
     }
@@ -2245,7 +2292,7 @@
         lives: this.player.lives,
         mana: this.player.mana, maxMana: this.player.maxMana,
         coins: this.runCoins,
-        world: this.world, stage: this.stage, roomType: room ? room.type : 'corridor',
+        gameMode: this.gameMode, world: this.world, stage: this.stage, roomType: room ? room.type : 'corridor',
         roomLocked: !!(this.activeCombatRoom && this.activeCombatRoom.locked),
         currentWave: (this.activeCombatRoom && this.activeCombatRoom.currentWave) || 0,
         totalWaves: (this.activeCombatRoom && this.activeCombatRoom.totalWaves) || 0,
@@ -2465,8 +2512,11 @@
             const dmgTag = obj.weaponId && WEAPONS[obj.weaponId] ? `ตี ${WEAPONS[obj.weaponId].damage} · มานา ${WEAPONS[obj.weaponId].manaCost || 0}` : '+50 เลือด · +60 มานา';
             ctx.font = '800 9.5px "Prompt", sans-serif';
             ctx.fillText(dmgTag, obj.x, obj.y + 20);
-            ctx.fillStyle = '#B45309';
-            ctx.fillText(`${obj.cost} เหรียญ`, obj.x, obj.y + 34);
+            const dMap = { easy: ['โจทย์ง่าย', '#059669'], medium: ['โจทย์กลาง', '#2563EB'], hard: ['โจทย์ยาก', '#7C3AED'], extreme: ['โจทย์สุดโหด', '#B45309'] };
+            const [dTxt, dCol] = dMap[obj.diff || 'easy'] || dMap.easy;
+            ctx.fillStyle = dCol;
+            ctx.font = '900 10.5px "Prompt", sans-serif';
+            ctx.fillText(dTxt, obj.x, obj.y + 34);
           }
         }
         if (r.portalActive) {

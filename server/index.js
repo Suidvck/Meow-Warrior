@@ -60,6 +60,7 @@ function serveStatic(req, res) {
     fs.createReadStream(filePath).pipe(res);
   });
 }
+
 const DungeonGen = require('../src/dungeonGenerator.js');
 const MathSystem = require('../src/mathDatabase.js');
 
@@ -100,6 +101,15 @@ class MiniWSServer {
           }
           buf = buf.subarray(offset + maskLen + len);
           if (opcode === 8) { socket.end(); break; }
+          if (opcode === 9) {
+            // Reply to WebSocket Ping frame with Pong (0x8A) so cloud proxies (Render/Railway) keep connection alive
+            try {
+              const pongHdr = payload.length < 126 ? Buffer.from([0x8a, payload.length]) : Buffer.from([0x8a, 0]);
+              socket.write(payload.length < 126 ? Buffer.concat([pongHdr, payload]) : pongHdr);
+            } catch (_) {}
+            continue;
+          }
+          if (opcode === 10) continue; // Pong frame
           if (opcode === 1 && this.onMessage) {
             try { this.onMessage(client, JSON.parse(payload.toString('utf8'))); } catch (_) {}
           }
@@ -260,8 +270,11 @@ function startServer(port = process.env.PORT || 8080) {
   const server = http.createServer((req, res) => {
     const pathname = (req.url || '/').split('?')[0];
     if (pathname === '/health' || pathname === '/api/status') {
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      return res.end(JSON.stringify({ service: 'MEOW WARRIOR Authoritative Server', activeRooms: manager.rooms.size }));
+      res.writeHead(200, {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      });
+      return res.end(JSON.stringify({ ok: true, service: 'MEOW WARRIOR Authoritative Server', activeRooms: manager.rooms.size }));
     }
     serveStatic(req, res);
   });
@@ -286,6 +299,15 @@ function startServer(port = process.env.PORT || 8080) {
         }
         break;
       }
+      case 'ping': {
+        client.send({ type: 'pong', ts: Date.now() });
+        break;
+      }
+      case 'player_leave': {
+        if (client.roomCode && client.id) manager.removePlayer(client.roomCode, client.id);
+        client.roomCode = null;
+        break;
+      }
       case 'start_run': {
         const room = manager.rooms.get(client.roomCode);
         if (room && room.hostId === client.id) {
@@ -293,7 +315,8 @@ function startServer(port = process.env.PORT || 8080) {
           room.sharedCoins = 0;
           room.sharedExp = 0;
           room.dungeon = DungeonGen.generateStage(1, 1);
-          manager.broadcast(room, { type: 'start_run', payload: msg.payload || { world: 1, stage: 1 } });
+          // Exclude host so host doesn't double-trigger start_run!
+          manager.broadcast(room, { type: 'start_run', payload: msg.payload || { world: 1, stage: 1 }, senderId: client.id }, client.id);
         }
         break;
       }
@@ -312,7 +335,7 @@ function startServer(port = process.env.PORT || 8080) {
   wss.onClose = (client) => {
     if (client.roomCode && client.id) manager.removePlayer(client.roomCode, client.id);
   };
-  server.listen(port, () => console.log(`MEOW WARRIOR Server listening on port ${port}`));
+  server.listen(port, '0.0.0.0', () => console.log(`MEOW WARRIOR Server listening on 0.0.0.0:${port}`));
   return { server, manager };
 }
 

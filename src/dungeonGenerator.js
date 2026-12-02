@@ -192,10 +192,17 @@
       } else if (node.type === 'shop') {
         const w1 = weaponIds[Math.floor(Math.random() * weaponIds.length)];
         const w2 = weaponIds[(weaponIds.indexOf(w1) + 2) % weaponIds.length];
+        const rarityToDiff = (wId) => {
+          const rar = weaponCatalog?.[wId]?.rarity || 'ทั่วไป';
+          if (rar === 'ตำนาน') return 'extreme';
+          if (rar === 'มหากาพย์') return 'hard';
+          if (rar === 'หายาก') return 'medium';
+          return 'easy';
+        };
         interactables.push(
-          { id: `shop_heal_${key}`, kind: 'shop_item', itemType: 'heal', label: 'นมสดฟื้นเลือดและมานา (+50 เลือด / +60 มานา)', cost: 20, x: cx - 125, y: cy + 48, bought: false, sprite: 'obj_health_pickup' },
-          { id: `shop_w1_${key}`, kind: 'shop_item', itemType: 'weapon', weaponId: w1, label: weaponCatalog?.[w1]?.name || w1, cost: 38 + world * 10, x: cx, y: cy + 48, bought: false, sprite: weaponCatalog?.[w1]?.sprite || 'weapon_yarn_ball' },
-          { id: `shop_w2_${key}`, kind: 'shop_item', itemType: 'weapon', weaponId: w2, label: weaponCatalog?.[w2]?.name || w2, cost: 52 + world * 14, x: cx + 125, y: cy + 48, bought: false, sprite: weaponCatalog?.[w2]?.sprite || 'weapon_laser_pointer' }
+          { id: `shop_heal_${key}`, kind: 'shop_item', itemType: 'heal', label: 'นมสดฟื้นเลือดและมานา (+50 เลือด / +60 มานา)', diff: 'easy', x: cx - 125, y: cy + 48, bought: false, sprite: 'obj_health_pickup' },
+          { id: `shop_w1_${key}`, kind: 'shop_item', itemType: 'weapon', weaponId: w1, label: weaponCatalog?.[w1]?.name || w1, diff: rarityToDiff(w1), x: cx, y: cy + 48, bought: false, sprite: weaponCatalog?.[w1]?.sprite || 'weapon_yarn_ball' },
+          { id: `shop_w2_${key}`, kind: 'shop_item', itemType: 'weapon', weaponId: w2, label: weaponCatalog?.[w2]?.name || w2, diff: rarityToDiff(w2), x: cx + 125, y: cy + 48, bought: false, sprite: weaponCatalog?.[w2]?.sprite || 'weapon_laser_pointer' }
         );
       } else if (node.type === 'rest') {
         interactables.push({
