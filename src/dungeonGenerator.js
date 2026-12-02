@@ -44,7 +44,7 @@
     return basic.concat(mid, adv);
   }
 
-  function generateStage(world, stage, weaponCatalog) {
+  function generateStage(world, stage, weaponCatalog, allowedRarities = null) {
     const targetRooms = Math.min(8, Math.max(4, 4 + Math.min(2, Math.floor((world - 1 + stage) / 2)) + (Math.random() < 0.45 ? 1 : 0)));
     const grid = new Map();
     const coords = [{ gx: 0, gy: 0 }];
@@ -121,7 +121,11 @@
 
     const scale = getDifficultyScale(world, stage);
     const enemyPool = pickEnemyPool(world, stage);
-    const weaponIds = weaponCatalog ? Object.keys(weaponCatalog).filter(id => id !== 'cat_claws') : ['yarn_ball', 'feather_wand', 'laser_pointer'];
+    let weaponIds = weaponCatalog ? Object.keys(weaponCatalog).filter(id => id !== 'cat_claws') : ['yarn_ball', 'feather_wand', 'laser_pointer'];
+    if (weaponCatalog && Array.isArray(allowedRarities) && allowedRarities.length > 0) {
+      const filtered = weaponIds.filter(id => allowedRarities.includes(weaponCatalog[id].rarity));
+      if (filtered.length > 0) weaponIds = filtered;
+    }
 
     const rooms = {};
     const corridors = [];
@@ -177,8 +181,7 @@
 
       const interactables = [];
       if (node.type === 'start' && stage === 1) {
-        const exoticPool = ['prism_bounce_laser', 'log_chain_lightning', 'compass_boomerang', 'orbital_bell', 'dragon_flamethrower', 'blackhole_cannon'];
-        const pickEx = exoticPool[Math.floor(Math.random() * exoticPool.length)];
+        const pickEx = weaponIds[Math.floor(Math.random() * weaponIds.length)] || 'yarn_ball';
         interactables.push({
           id: `starter_chest_${world}_${stage}`, kind: 'chest', x: cx + 150, y: cy - 85,
           opened: false, rewardWeapon: pickEx, bonusCoins: 15

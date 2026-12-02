@@ -728,7 +728,34 @@
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
     }
     #btnSkipTutStage.show { display: inline-flex; align-items: center; gap: 6px; }
-    </style>
+  
+    /* === PRE-GAME MATH GRADE & TOPIC PICKER === */
+    .grade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .grade-pill {
+      background: rgba(46, 29, 66, 0.78); border: 1.5px solid rgba(214, 194, 255, 0.28);
+      border-radius: 12px; padding: 8px 6px; color: #FFF7F2; cursor: pointer;
+      font-family: inherit; text-align: center; transition: border-color 0.14s, background 0.14s, transform 0.1s;
+    }
+    .grade-pill:hover { border-color: rgba(255, 183, 206, 0.6); }
+    .grade-pill.active {
+      background: linear-gradient(180deg, rgba(255, 183, 206, 0.34) 0%, rgba(157, 127, 211, 0.42) 100%);
+      border-color: #FFB7CE; box-shadow: 0 0 14px rgba(255, 183, 206, 0.35);
+    }
+    .topic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .topic-chip {
+      background: rgba(255, 249, 242, 0.08); border: 1.5px solid rgba(214, 194, 255, 0.28);
+      color: rgba(255, 247, 242, 0.75); border-radius: 999px; padding: 5px 11px;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .topic-chip.active {
+      background: rgba(184, 242, 214, 0.24); border-color: #6EE7B7; color: #CCF7E4;
+    }
+    .reward-preview-box {
+      background: rgba(255, 224, 138, 0.10); border: 1.5px solid rgba(255, 224, 138, 0.35);
+      border-radius: 12px; padding: 8px 11px; font-size: 12px; font-weight: 700;
+      color: #FEF08A; margin-bottom: 10px; text-align: left; line-height: 1.45;
+    }
+  </style>
 </head>
 <body>
 
@@ -796,6 +823,12 @@
             <button id="btnRandName" class="btn btn-lav btn-sm" style="white-space:nowrap;">สุ่มชื่อ</button>
           </div>
         </div>
+        <div style="background:rgba(20,11,31,0.58);border:1px solid rgba(214,194,255,0.24);border-radius:14px;padding:10px;margin-bottom:10px;">
+          <div style="font-size:12px;font-weight:800;color:#FFD6E5;margin-bottom:6px;">เลือกระดับโจทย์และเรื่องสำหรับห้องนี้ (ม.1–ม.6)</div>
+          <div id="lobbyGradeGrid" class="grade-grid" style="margin-bottom:6px;"></div>
+          <div id="lobbyRewardHint" class="reward-preview-box" style="margin-bottom:6px;font-size:11px;"></div>
+          <div id="lobbyTopicChips" class="topic-chips" style="margin-bottom:0;"></div>
+        </div>
         <div class="grid-2" style="margin-bottom:10px;">
           <button id="btnCreateRoom" class="btn">สร้างห้อง</button>
           <div style="display:flex;gap:6px;">
@@ -814,6 +847,7 @@
           <div>
             <div style="font-size:11px;font-weight:800;">รหัสห้อง · <span id="lobbyConnBadge" style="color:#B8F2D6;">กำลังเชื่อมต่อ...</span></div>
             <div id="lobbyCodeDisplay" style="font-size:24px;font-weight:900;letter-spacing:4px;">----</div>
+            <div id="lobbyMathSummary" style="font-size:11px;color:#FFE08A;font-weight:700;"></div>
           </div>
           <button id="btnCopyCode" class="btn btn-cream btn-sm">คัดลอกรหัส</button>
         </div>
@@ -1005,6 +1039,25 @@
     </div>
   </div>
 
+  <!-- PRE-GAME MATH GRADE (ม.1-ม.6) & TOPIC SETUP MODAL -->
+  <div id="mathSetupModal" class="modal-backdrop">
+    <div class="card" style="max-width:470px;text-align:left;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 id="mathSetupTitle" style="margin:0;font-size:17.5px;">ปรับระดับโจทย์และเรื่องที่อยากเรียน</h3>
+        <button id="btnMathSetupClose" class="btn btn-cream btn-sm" style="padding:4px 10px;">ปิด</button>
+      </div>
+      <div style="font-size:12px;opacity:0.82;margin-bottom:8px;">ยิ่งเลือกระดับชั้นสูง อาวุธที่ดรอปและบัฟคณิตในเกมจะยิ่งโหดขึ้น!</div>
+      <div id="setupGradeGrid" class="grade-grid"></div>
+      <div id="setupRewardBox" class="reward-preview-box"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:800;color:#FFD6E5;">เลือกเรื่องที่อยากให้สุ่มออกในเกม:</span>
+        <button id="btnSetupAllTopics" class="btn btn-cream btn-sm" style="padding:3px 9px;font-size:11px;">เลือกทั้งหมด</button>
+      </div>
+      <div id="setupTopicChips" class="topic-chips"></div>
+      <button id="btnConfirmMathStart" class="btn btn-mint" style="width:100%;font-size:15px;">เริ่มลุยเลย! ▶</button>
+    </div>
+  </div>
+
   <!-- MATH-TO-BUY SHOP CHALLENGE MODAL (No Money — Harder Math for Rarer Items!) -->
   <div id="shopMathModal" class="modal-backdrop">
     <div class="card" style="text-align:center;max-width:460px;">
@@ -1152,6 +1205,7 @@
           if (wsInp && !wsInp.value) {
             try { wsInp.value = localStorage.getItem('meow_warrior_ws_url') || ''; } catch (_) {}
           }
+          renderMathPicker('lobby');
         }
         if (id === 'settingsScreen') refreshSettings();
       }
@@ -1266,9 +1320,9 @@
           menuEl.classList.remove('is-departing');
           showScreen('gameScreen');
           document.getElementById('hud').classList.add('cine-hidden');
-          engine.startRun(isCoop, syncedDungeon, { deferBgm: true, skipBanner: true, startPaused: true, gameMode, startWorld: sWorld, startStage: sStage });
+          engine.startRun(isCoop, syncedDungeon, { deferBgm: true, skipBanner: true, startPaused: true, gameMode, startWorld: sWorld, startStage: sStage, mathConfig: modeOpts.mathConfig || getMathConfig() });
           if (isHostBroadcast) {
-            engine.mp.broadcastStartRun({ world: 1, stage: 1, dungeon: engine.dungeon });
+            engine.mp.broadcastStartRun({ world: 1, stage: 1, dungeon: engine.dungeon, mathConfig: engine.mathConfig });
           }
 
           // Reveal Chapter Title Card on the black screen
@@ -1341,7 +1395,7 @@
       const engine = new window.MeowGameEngine(canvas, {
         onToast: showToast,
         onStageBanner: (title, sub, world, stage) => playStageTransitionBanner(title, sub, world, stage),
-        onCoopStart: (syncedDungeon) => playCinematicStart(true, syncedDungeon, false),
+        onCoopStart: (syncedDungeon, mc) => playCinematicStart(true, syncedDungeon, false, { mathConfig: mc }),
         onLobbyUpdate: renderLobby,
         onHudUpdate: renderHud,
         onShowCombatMath: showCombatMath,
@@ -1835,6 +1889,11 @@
           cBadge.style.color = col;
         }
         document.getElementById('btnStartCoop').style.display = st.isHost ? 'inline-flex' : 'none';
+        const msEl = document.getElementById('lobbyMathSummary');
+        if (msEl) {
+          const mc = getMathConfig();
+          msEl.textContent = `โจทย์ห้อง: ${mc.grade} (${mc.topics.join(', ')})`;
+        }
         const slots = document.getElementById('lobbySlots');
         slots.innerHTML = '';
         for (let i = 0; i < 4; i++) {
@@ -2256,19 +2315,123 @@
         document.getElementById('shopMathModal').classList.add('active');
       }
 
+      // === PRE-GAME GRADE (ม.1-ม.6) & TOPIC PICKER LOGIC ===
+      const GRADES_ORDER = ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+      let pendingStartAction = null;
+
+      function getMathConfig() {
+        const meta = window.MeowMath.GRADE_META;
+        if (!engine.save.mathConfig || !meta[engine.save.mathConfig.grade]) {
+          engine.save.mathConfig = { grade: 'ม.4', topics: [...meta['ม.4'].topics] };
+        }
+        const cfg = engine.save.mathConfig;
+        const validTopics = meta[cfg.grade].topics;
+        cfg.topics = (Array.isArray(cfg.topics) ? cfg.topics : []).filter(t => validTopics.includes(t));
+        if (cfg.topics.length === 0) cfg.topics = [...validTopics];
+        return cfg;
+      }
+
+      function renderMathPicker(prefix) {
+        const cfg = getMathConfig();
+        const meta = window.MeowMath.GRADE_META;
+        const gGrid = document.getElementById(prefix === 'lobby' ? 'lobbyGradeGrid' : 'setupGradeGrid');
+        const rBox = document.getElementById(prefix === 'lobby' ? 'lobbyRewardHint' : 'setupRewardBox');
+        const tWrap = document.getElementById(prefix === 'lobby' ? 'lobbyTopicChips' : 'setupTopicChips');
+        if (!gGrid || !rBox || !tWrap) return;
+
+        gGrid.innerHTML = '';
+        GRADES_ORDER.forEach(g => {
+          const info = meta[g];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'grade-pill' + (cfg.grade === g ? ' active' : '');
+          btn.innerHTML = `<div style="font-weight:900;font-size:14px;">${g}</div><div style="font-size:10px;opacity:0.8;">${info.diffLabel}</div>`;
+          btn.addEventListener('click', () => {
+            cfg.grade = g;
+            cfg.topics = [...info.topics];
+            engine.persistSave();
+            engine.audio.play('click');
+            renderMathPicker('setup');
+            renderMathPicker('lobby');
+          });
+          gGrid.appendChild(btn);
+        });
+
+        const curInfo = meta[cfg.grade];
+        rBox.innerHTML = `<b>${cfg.grade} (${curInfo.diffLabel})</b><br/>${curInfo.rewardSummary}`;
+
+        tWrap.innerHTML = '';
+        curInfo.topics.forEach(tp => {
+          const active = cfg.topics.includes(tp);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'topic-chip' + (active ? ' active' : '');
+          chip.textContent = (active ? '✓ ' : '+ ') + tp;
+          chip.addEventListener('click', () => {
+            if (cfg.topics.includes(tp)) {
+              if (cfg.topics.length <= 1) {
+                showToast('ต้องเลือกอย่างน้อย 1 เรื่อง!');
+                return;
+              }
+              cfg.topics = cfg.topics.filter(x => x !== tp);
+            } else {
+              cfg.topics.push(tp);
+            }
+            engine.persistSave();
+            engine.audio.play('click');
+            renderMathPicker('setup');
+            renderMathPicker('lobby');
+          });
+          tWrap.appendChild(chip);
+        });
+      }
+
+      function openMathSetup(title, onStart) {
+        pendingStartAction = onStart;
+        document.getElementById('mathSetupTitle').textContent = title;
+        renderMathPicker('setup');
+        document.getElementById('mathSetupModal').classList.add('active');
+      }
+
+      document.getElementById('btnMathSetupClose').addEventListener('click', () => {
+        document.getElementById('mathSetupModal').classList.remove('active');
+        pendingStartAction = null;
+      });
+      document.getElementById('btnSetupAllTopics').addEventListener('click', () => {
+        const cfg = getMathConfig();
+        cfg.topics = [...window.MeowMath.GRADE_META[cfg.grade].topics];
+        engine.persistSave();
+        renderMathPicker('setup');
+        renderMathPicker('lobby');
+      });
+      document.getElementById('btnConfirmMathStart').addEventListener('click', () => {
+        document.getElementById('mathSetupModal').classList.remove('active');
+        if (pendingStartAction) {
+          const fn = pendingStartAction;
+          pendingStartAction = null;
+          fn(getMathConfig());
+        }
+      });
+
       document.getElementById('btnContinueStage').addEventListener('click', () => {
         const cpW = engine.save.checkpointWorld || 1;
         const cpS = engine.save.checkpointStage || 1;
-        playCinematicStart(false, null, false, { gameMode: 'stage', startWorld: cpW, startStage: cpS });
+        openMathSetup(`เล่นต่อด่านล่าสุด (โลก ${cpW} · ด่าน ${cpS}/3)`, (mc) => {
+          playCinematicStart(false, null, false, { gameMode: 'stage', startWorld: cpW, startStage: cpS, mathConfig: mc });
+        });
       });
       document.getElementById('btnPlaySolo').addEventListener('click', () => {
-        engine.save.checkpointWorld = 1;
-        engine.save.checkpointStage = 1;
-        engine.persistSave();
-        playCinematicStart(false, null, false, { gameMode: 'stage', startWorld: 1, startStage: 1 });
+        openMathSetup('โหมดตะลุยด่าน (Stage) — เลือกโจทย์', (mc) => {
+          engine.save.checkpointWorld = 1;
+          engine.save.checkpointStage = 1;
+          engine.persistSave();
+          playCinematicStart(false, null, false, { gameMode: 'stage', startWorld: 1, startStage: 1, mathConfig: mc });
+        });
       });
       document.getElementById('btnPlayEndless').addEventListener('click', () => {
-        playCinematicStart(false, null, false, { gameMode: 'endless', startWorld: 1, startStage: 1 });
+        openMathSetup('โหมดไม่สิ้นสุด (Endless) — เลือกโจทย์', (mc) => {
+          playCinematicStart(false, null, false, { gameMode: 'endless', startWorld: 1, startStage: 1, mathConfig: mc });
+        });
       });
       document.getElementById('btnOpenMulti').addEventListener('click', () => showScreen('lobbyScreen'));
       const CUTE_CAT_NAMES = ['เหมียวส้ม', 'เหมียวมิ้นต์', 'เหมียวซากุระ', 'เหมียวลาเต้', 'เหมียวโมจิ', 'เหมียวทูน่า', 'เหมียวนินจา', 'เหมียวพุดดิ้ง', 'เหมียวคุกกี้', 'เหมียวดารา'];

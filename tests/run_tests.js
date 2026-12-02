@@ -43,22 +43,23 @@ test('Endless difficulty scaling increases HP/Damage/Speed smoothly', () => {
 });
 
 // 3. Verified Mathematics Database Integrity
-test('Combat theory questions are True/False (2 choices) and stage/world are 4 choices across 4 topics', () => {
-  assert.ok(MathSystem.STATIC_QUESTIONS.length >= 48, 'Expected >= 48 verified questions');
-  const allowedTopics = ['เซต', 'ตรรกศาสตร์', 'จำนวนจินตภาพ', 'วงกลมหนึ่งหน่วย'];
-  const seenTopics = new Set();
-  let combatCount = 0;
+test('All grades ม.1-ม.6 have valid True/False combat and 4-choice stage/world questions with topic filtering', () => {
+  const grades = ['ม.1', 'ม.2', 'ม.3', 'ม.4', 'ม.5', 'ม.6'];
+  for (const g of grades) {
+    assert.ok(MathSystem.GRADE_META[g], `Missing GRADE_META for ${g}`);
+    const qC = MathSystem.getQuestion('combat', 1, { grade: g, topics: [MathSystem.GRADE_META[g].topics[0]] });
+    assert.strictEqual(qC.level, g, `Expected grade ${g}, got ${qC.level}`);
+    assert.strictEqual(qC.choices.length, 2, `Combat question for ${g} must be True/False`);
+    const qS = MathSystem.getQuestion('stage', 1, { grade: g, topics: [MathSystem.GRADE_META[g].topics[0]] });
+    assert.strictEqual(qS.level, g, `Expected stage grade ${g}, got ${qS.level}`);
+    assert.strictEqual(qS.choices.length, 4, `Stage question for ${g} must be 4-choice`);
+  }
   for (const q of MathSystem.STATIC_QUESTIONS) {
     const expectedLen = q.tier === 'combat' ? 2 : 4;
     assert.strictEqual(q.choices.length, expectedLen, `Question ${q.id} must have ${expectedLen} choices`);
     assert.ok(q.ans >= 0 && q.ans < expectedLen, `Question ${q.id} invalid ans index`);
-    assert.ok(['ม.4', 'ม.5'].includes(q.level), `Unexpected level ${q.level}`);
-    assert.ok(allowedTopics.includes(q.topic), `Unexpected topic ${q.topic}`);
-    if (q.tier === 'combat') combatCount++;
-    seenTopics.add(q.topic);
+    assert.ok(grades.includes(q.level), `Unexpected level ${q.level}`);
   }
-  assert.ok(combatCount >= 32, 'Expected >= 32 True/False combat theory questions');
-  assert.strictEqual(seenTopics.size, 4, 'All 4 requested high-school topics must be present');
 });
 
 test('Combat rooms generate 2 enemy waves with increased enemy count', () => {

@@ -118,7 +118,8 @@
         bestEndlessStage: 1,
         discoveredWeapons: ['cat_claws'],
         muted: false,
-        tutorialSeen: false
+        tutorialSeen: false,
+        mathConfig: { grade: 'ม.4', topics: ['เซต', 'ตรรกศาสตร์', 'ฟังก์ชัน'] }
       };
       let data = { ...defaults };
       try {
@@ -201,8 +202,9 @@
       this.mp.on('net_error', msg => this.ui.onToast && this.ui.onToast(msg));
       this.mp.on('start_run', payload => {
         const dung = payload && payload.dungeon ? payload.dungeon : null;
-        if (this.ui.onCoopStart) this.ui.onCoopStart(dung);
-        else this.startRun(true, dung);
+        const mc = payload && payload.mathConfig ? payload.mathConfig : null;
+        if (this.ui.onCoopStart) this.ui.onCoopStart(dung, mc);
+        else this.startRun(true, dung, { mathConfig: mc });
       });
       this.mp.on('host_snapshot', snap => {
         if (!snap || !this.running || this.mp.isHost) return;
@@ -278,6 +280,7 @@
       this.isMultiplayer = isMultiplayer;
       this._syncedDungeon = syncedDungeon;
       this.gameMode = opts.gameMode === 'endless' ? 'endless' : 'stage';
+      this.mathConfig = opts.mathConfig || this.save.mathConfig || { grade: 'ม.4', topics: ['เซต', 'ตรรกศาสตร์', 'ฟังก์ชัน'] };
       const initWorld = Math.max(1, opts.startWorld || 1);
       const initStage = Math.max(1, Math.min(3, opts.startStage || 1));
       this.world = initWorld;
@@ -525,7 +528,8 @@
         this.dungeon = this._syncedDungeon;
         this._syncedDungeon = null;
       } else {
-        this.dungeon = generateStage(world, stage, WEAPONS);
+        const gMeta = (root.MeowMath && root.MeowMath.GRADE_META && root.MeowMath.GRADE_META[this.mathConfig?.grade]) || null;
+        this.dungeon = generateStage(world, stage, WEAPONS, gMeta ? gMeta.allowedRarities : null);
       }
       this.currentRoomKey = this.dungeon.startKey;
       this.activeCombatRoom = null;
@@ -885,7 +889,7 @@
             if (this.ui.onShowDungeonShopMath) {
               this.paused = true;
               this.actionHeld = false;
-              const q = root.MeowMath.getShopQuestion(diff);
+              const q = root.MeowMath.getShopQuestion(diff, new Set(), this.mathConfig);
               this.ui.onShowDungeonShopMath(obj, diff, q, (passed) => {
                 this.paused = false;
                 this.lastTime = performance.now();
@@ -995,11 +999,18 @@
     }
 
     _applyTeamMathEffect(correct) {
+      const gMeta = (root.MeowMath && root.MeowMath.GRADE_META && root.MeowMath.GRADE_META[this.mathConfig?.grade]) || { buffDmgMult: 1.30, buffSpdMult: 1.25, buffDur: 12.0, buffHeal: 0 };
       if (correct) {
-        this.teamBuffTimer = 12.0;
+        this.teamBuffTimer = gMeta.buffDur || 12.0;
         this.teamPenaltyTimer = 0;
+        if (gMeta.buffHeal > 0 && this.player) {
+          this.player.hp = Math.min(this.player.maxHp, this.player.hp + gMeta.buffHeal);
+        }
         this.audio.play('math_ok');
-        this.addFloat(this.player.x, this.player.y - 34, 'บัฟคณิต! โจมตี+30% เร็ว+25%', '#34D399');
+        const dmgPct = Math.round(((gMeta.buffDmgMult || 1.3) - 1) * 100);
+        const spdPct = Math.round(((gMeta.buffSpdMult || 1.25) - 1) * 100);
+        const healTxt = gMeta.buffHeal > 0 ? ` +${gMeta.buffHeal} HP` : '';
+        this.addFloat(this.player.x, this.player.y - 34, `บัฟ ${this.mathConfig?.grade || ''}! ตี+${dmgPct}% เร็ว+${spdPct}%${healTxt}`, '#34D399');
       } else {
         this.teamPenaltyTimer = 6.0;
         this.audio.play('math_wrong');
@@ -1010,7 +1021,7 @@
     _openPortalMath(kind) {
       this.paused = true;
       this.pendingTransition = kind;
-      const q = root.MeowMath.getQuestion(kind, this.world);
+      const q = root.MeowMath.getQuestion(kind, this.world, this.mathConfig);
       this.currentPortalQuestion = q;
       this.ui.onShowPortalMath && this.ui.onShowPortalMath(kind, q);
     }
@@ -1204,7 +1215,7 @@
       if (inCombat && !this.combatMathActive && !this.player.downed && !this.player.eliminated) {
         this.combatMathCooldown -= dt;
         if (this.combatMathCooldown <= 0) {
-          this.combatMathActive = root.MeowMath.getQuestion('combat', this.world);
+          this.combatMathActive = root.MeowMath.getQuestion('combat', this.world, this.mathConfig);
           this.ui.onShowCombatMath && this.ui.onShowCombatMath(this.combatMathActive);
         }
       }
@@ -1253,7 +1264,7 @@
       }
 
       let spd = p.mods.speed * p.mods.speedMult;
-      if (this.teamBuffTimer > 0) spd *= 1.25;
+      if (this.teamBuffTimer > 0) spd *= ((root.MeowMath?.GRADE_META?.[this.mathConfig?.grade]?.buffSpdMult) || 1.25);
       if (this.teamPenaltyTimer > 0) spd *= 0.85;
       if (p.dashTimer > 0) spd *= 2.35;
 
@@ -2195,7 +2206,12 @@
           room.portalActive = true;
         }
         if (room.type === 'elite') {
-          const wIds = Object.keys(WEAPONS).filter(id => id !== 'cat_claws');
+          const gMeta = root.MeowMath?.GRADE_META?.[this.mathConfig?.grade];
+          let wIds = Object.keys(WEAPONS).filter(id => id !== 'cat_claws');
+          if (gMeta && gMeta.allowedRarities) {
+            const f = wIds.filter(id => gMeta.allowedRarities.includes(WEAPONS[id].rarity));
+            if (f.length) wIds = f;
+          }
           const rw = wIds[Math.floor(Math.random() * wIds.length)];
           room.interactables.push({ id: `elite_chest_${room.key}`, kind: 'chest', x: room.cx, y: room.cy, opened: false, rewardWeapon: rw, bonusCoins: 28 });
         }
