@@ -238,6 +238,10 @@
       this.send({ type: 'player_attack', attack });
     }
 
+    broadcastRoomWarp(warp) {
+      this.send({ type: 'room_warp', warp });
+    }
+
     broadcastHostSnapshot(snapshot) {
       if (!this.isHost) return;
       this.send({ type: 'host_snapshot', snapshot });
@@ -307,6 +311,9 @@
           break;
         case 'player_attack':
           this.emitLocal('remote_player_attack', msg.attack);
+          break;
+        case 'room_warp':
+          this.emitLocal('remote_room_warp', msg.warp);
           break;
         case 'host_snapshot':
           if (!this.isHost) this.emitLocal('host_snapshot', msg.snapshot);

@@ -812,35 +812,28 @@
   <section id="lobbyScreen" class="screen">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="margin:0;font-size:19px;">ห้องเล่นกับเพื่อน (สูงสุด 4 คน)</h2>
+        <h2 style="margin:0;font-size:19px;">เล่นกับเพื่อน</h2>
         <button class="btn btn-cream btn-sm" data-nav="menuScreen">กลับ</button>
       </div>
       <div id="lobbySetup">
         <div style="margin-bottom:10px;">
-          <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;color:#FFD6E5;">ชื่อผู้เล่นของคุณ (แสดงให้เพื่อนเห็นในห้อง)</label>
+          <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;color:#FFD6E5;">ชื่อผู้เล่น</label>
           <div style="display:flex;gap:6px;">
             <input id="lobbyNameInput" type="text" maxlength="16" placeholder="ตั้งชื่อเหมียวของคุณ..." />
             <button id="btnRandName" class="btn btn-lav btn-sm" style="white-space:nowrap;">สุ่มชื่อ</button>
           </div>
         </div>
         <div style="background:rgba(20,11,31,0.58);border:1px solid rgba(214,194,255,0.24);border-radius:14px;padding:10px;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:800;color:#FFD6E5;margin-bottom:6px;">เลือกระดับโจทย์และเรื่องสำหรับห้องนี้ (ม.1–ม.6)</div>
+          <div style="font-size:12px;font-weight:800;color:#FFD6E5;margin-bottom:6px;">ระดับโจทย์</div>
           <div id="lobbyGradeGrid" class="grade-grid" style="margin-bottom:6px;"></div>
-          <div id="lobbyRewardHint" class="reward-preview-box" style="margin-bottom:6px;font-size:11px;"></div>
           <div id="lobbyTopicChips" class="topic-chips" style="margin-bottom:0;"></div>
         </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <button id="btnCreateRoom" class="btn">สร้างห้อง</button>
-          <div style="display:flex;gap:6px;">
-            <input id="joinCodeInput" type="text" maxlength="4" placeholder="รหัสห้อง" style="text-transform:uppercase;text-align:center;" />
-            <button id="btnJoinRoom" class="btn btn-mint">เข้าร่วม</button>
-          </div>
+        <button id="btnCreateRoom" class="btn" style="width:100%;margin-bottom:8px;">สร้างห้อง</button>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input id="joinCodeInput" type="text" maxlength="4" placeholder="รหัสห้อง" style="flex:1;text-transform:uppercase;text-align:center;" />
+          <button id="btnJoinRoom" class="btn btn-mint" style="white-space:nowrap;">เข้าร่วม</button>
         </div>
-        <div style="margin-bottom:8px;">
-          <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:4px;color:#D6C2FF;">URL เซิร์ฟเวอร์ออนไลน์ (Render / Railway — วาง https:// หรือ wss:// ได้เลย)</label>
-          <input id="wsUrlInput" type="text" placeholder="wss://meow-warrior.onrender.com (เว้นว่าง = ใช้เซิร์ฟเวอร์ออนไลน์อัตโนมัติ)" />
-        </div>
-        <p style="font-size:11.5px;margin:4px 0 0;opacity:0.8;">เล่นข้ามเครื่อง: ใส่ URL เซิร์ฟเวอร์เดียวกันทั้ง 2 เครื่องแล้วกดสร้าง/เข้าร่วมห้อง (ระบบจะจำ URL ไว้ให้อัตโนมัติ)</p>
+        <div style="display:none;"><input id="wsUrlInput" type="text" /></div>
       </div>
       <div id="lobbyRoomView" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,183,206,0.12);padding:11px 14px;border:1.5px solid rgba(255,183,206,0.38);border-radius:14px;margin-bottom:10px;">
@@ -978,10 +971,7 @@
       <div class="bar-wrap"><div id="hpFill" class="bar-fill" style="background:#FB7185;width:100%;"></div><div id="hpText" class="bar-label">100 / 100</div></div>
       <div class="bar-wrap" style="height:13px;"><div id="shFill" class="bar-fill" style="background:#60A5FA;width:100%;"></div><div id="shText" class="bar-label" style="font-size:10px;">เกราะ 20</div></div>
       <div class="bar-wrap" style="height:15px;"><div id="manaFill" class="bar-fill" style="background:#38BDF8;width:100%;"></div><div id="manaText" class="bar-label" style="font-size:10px;">มานา 180 / 180</div></div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        <span class="pill" style="padding:2px 8px;font-size:11px;">ชีวิต: <span id="hudLives">3</span>/3</span>
-        
-      </div>
+
       <div id="hudBuffBadge" class="pill" style="display:none;background:var(--mint);font-size:11px;padding:2px 8px;"></div>
       <div id="hudComboBadge" class="pill" style="display:none;background:#FEF08A;color:#2C1A07;font-size:12px;padding:2px 10px;"></div>
       <div id="hudTeammates" style="display:flex;flex-direction:column;gap:3px;"></div>
@@ -1048,7 +1038,6 @@
       </div>
       <div style="font-size:12px;opacity:0.82;margin-bottom:8px;">ยิ่งเลือกระดับชั้นสูง อาวุธที่ดรอปและบัฟคณิตในเกมจะยิ่งโหดขึ้น!</div>
       <div id="setupGradeGrid" class="grade-grid"></div>
-      <div id="setupRewardBox" class="reward-preview-box"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span style="font-size:12px;font-weight:800;color:#FFD6E5;">เลือกเรื่องที่อยากให้สุ่มออกในเกม:</span>
         <button id="btnSetupAllTopics" class="btn btn-cream btn-sm" style="padding:3px 9px;font-size:11px;">เลือกทั้งหมด</button>
@@ -1918,7 +1907,7 @@
         const msEl = document.getElementById('lobbyMathSummary');
         if (msEl) {
           const mc = getMathConfig();
-          msEl.textContent = `โจทย์ห้อง: ${mc.grade} (${mc.topics.join(', ')})`;
+          msEl.textContent = `โจทย์: ${mc.grade} · ${mc.topics.length} เรื่อง`;
         }
         const slots = document.getElementById('lobbySlots');
         slots.innerHTML = '';
@@ -1946,7 +1935,6 @@
         document.getElementById('shText').textContent = `เกราะ ${Math.ceil(h.shield)}`;
         document.getElementById('manaFill').style.width = `${Math.max(0, (h.mana / Math.max(1, h.maxMana)) * 100)}%`;
         document.getElementById('manaText').textContent = `มานา ${Math.floor(h.mana)} / ${h.maxMana}`;
-        document.getElementById('hudLives').textContent = h.lives;
         const waveTag = (h.roomLocked && h.totalWaves > 1 && h.currentWave > 0) ? ` · ระลอก ${h.currentWave}/${h.totalWaves}` : '';
         const modePrefix = h.gameMode === 'endless' ? '∞ ' : '';
         document.getElementById('hudStagePill').textContent = `${modePrefix}โลก ${h.world} · ด่าน ${h.stage}/3 · ${ROOM_TYPE_LABELS[h.roomType] || h.roomType}${waveTag}`;
@@ -2013,7 +2001,7 @@
         // Teammate HP badges
         const tmEl = document.getElementById('hudTeammates');
         if (h.teammates && h.teammates.length) {
-          tmEl.innerHTML = h.teammates.map(t => `<span class="pill" style="font-size:10px;padding:2px 7px;">${t.name}: เลือด ${Math.ceil(t.hp)} (${t.lives} ชีวิต)</span>`).join('');
+          tmEl.innerHTML = h.teammates.map(t => `<span class="pill" style="font-size:10px;padding:2px 7px;">${t.name}: ${t.downed ? 'ล้ม' : 'เลือด ' + Math.ceil(t.hp)}</span>`).join('');
         } else tmEl.innerHTML = '';
 
         // Draw Minimap
@@ -2361,9 +2349,8 @@
         const cfg = getMathConfig();
         const meta = window.MeowMath.GRADE_META;
         const gGrid = document.getElementById(prefix === 'lobby' ? 'lobbyGradeGrid' : 'setupGradeGrid');
-        const rBox = document.getElementById(prefix === 'lobby' ? 'lobbyRewardHint' : 'setupRewardBox');
         const tWrap = document.getElementById(prefix === 'lobby' ? 'lobbyTopicChips' : 'setupTopicChips');
-        if (!gGrid || !rBox || !tWrap) return;
+        if (!gGrid || !tWrap) return;
 
         gGrid.innerHTML = '';
         GRADES_ORDER.forEach(g => {
@@ -2371,7 +2358,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'grade-pill' + (cfg.grade === g ? ' active' : '');
-          btn.innerHTML = `<div style="font-weight:900;font-size:14px;">${g}</div><div style="font-size:10px;opacity:0.8;">${info.diffLabel}</div>`;
+          btn.innerHTML = `<div style="font-weight:900;font-size:15px;">${g}</div>`;
           btn.addEventListener('click', () => {
             cfg.grade = g;
             cfg.topics = [...info.topics];
@@ -2384,7 +2371,6 @@
         });
 
         const curInfo = meta[cfg.grade];
-        rBox.innerHTML = `<b>${cfg.grade} (${curInfo.diffLabel})</b><br/>${curInfo.rewardSummary}`;
 
         tWrap.innerHTML = '';
         curInfo.topics.forEach(tp => {

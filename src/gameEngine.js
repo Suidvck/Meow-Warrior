@@ -263,6 +263,7 @@
           if (st.variantId !== undefined) prev.variantId = st.variantId;
           if (st.weaponId !== undefined) prev.weaponId = st.weaponId;
           if (st.aim !== undefined) prev.aim = st.aim;
+          this._checkCoopWipe();
           if (Math.hypot(prev.x - st.x, prev.y - st.y) > 240) { prev.x = st.x; prev.y = st.y; }
           prev.lastSeen = performance.now();
         } else {
@@ -270,6 +271,7 @@
         }
       });
       this.mp.on('remote_player_attack', a => this._spawnRemoteAttack(a));
+      this.mp.on('remote_room_warp', w => this._warpToRoom(w && w.roomKey, w && w.x, w && w.y));
       this.mp.on('shared_reward', ({ exp, coins }) => this._addSharedRewardsLocal(exp, coins));
       this.mp.on('team_math_effect', correct => this._applyTeamMathEffect(correct));
       this.mp.on('revive_player', targetId => {
@@ -344,6 +346,7 @@
       this.teamBuffTimer = 0;
       this.teamPenaltyTimer = 0;
       this.remotePlayers.clear();
+      this._warpCooldown = 0;
 
       const ch = CHARACTERS.find(c => c.id === this.save.selectedChar) || CHARACTERS[0];
       const sprite = this.getCharSprite(ch.id, this.save.selectedVariant);
@@ -706,11 +709,31 @@
       return spawned;
     }
 
+    _warpToRoom(roomKey, x, y) {
+      if (!this.running || !this.dungeon || !this.player || !roomKey) return;
+      const room = this.dungeon.rooms[roomKey];
+      if (!room) return;
+      const cur = this._getRoomAt(this.player.x, this.player.y, 40);
+      if (cur && cur.key === roomKey) return;
+      this._warpCooldown = performance.now() + 1500;
+      this.activeCombatRoom = null;
+      const p = this.player;
+      p.x = (Number.isFinite(x) ? x : room.cx) + (Math.random() - 0.5) * 30;
+      p.y = (Number.isFinite(y) ? y : room.cy) + (Math.random() - 0.5) * 30;
+      p.vx = 0; p.vy = 0;
+      if (room.locked) this.activeCombatRoom = room;
+      this.effects.push({ kind: 'ring', x: p.x, y: p.y, r: 8, maxR: 64, color: '#D6C2FF', life: 0.35, maxLife: 0.35 });
+      this.addFloat(p.x, p.y - 30, 'วาร์ปเข้าห้องต่อสู้!', '#D6C2FF');
+    }
+
     _triggerRoomCombat(room) {
       if (room.cleared || room.locked) return;
       room.locked = true;
       room.visited = true;
       this.activeCombatRoom = room;
+      if (this.isMultiplayer && !(this._warpCooldown && performance.now() < this._warpCooldown)) {
+        this.mp.broadcastRoomWarp({ roomKey: room.key, x: room.cx, y: room.cy });
+      }
       this.player.shield = this.player.maxShield;
       this.audio.play('door_lock');
       this.shake(0.14, 5);
@@ -1030,15 +1053,13 @@
       this.audio.play('hurt');
       this.addFloat(p.x, p.y - 24, `-${dmg} เลือด`, '#FB7185');
       if (p.hp <= 0) {
-        if (p.lives > 1) {
-          p.lives -= 1;
-          p.hp = Math.round(p.maxHp * 0.75);
-          p.shield = p.maxShield;
-          p.invuln = 2.0;
-          this.addFloat(p.x, p.y - 30, `คืนชีพ! (เหลือ ${p.lives} ชีวิต)`, '#34D399');
-        } else {
-          p.lives = 0; p.eliminated = true;
+        if (!this.isMultiplayer) {
+          p.hp = 0; p.eliminated = true;
           this.endRun(false);
+        } else {
+          p.hp = 0; p.downed = true; p.vx = 0; p.vy = 0;
+          this.addFloat(p.x, p.y - 30, 'ล้มลง! รอเพื่อนชุบ', '#FBBF24');
+          this._checkCoopWipe();
         }
       }
     }
@@ -2223,22 +2244,25 @@
       this.addFloat(p.x, p.y - 24, `-${dmg}`, '#FB7185');
 
       if (p.hp <= 0) {
-        if (p.lives > 1) {
-          p.lives -= 1;
-          if (this.isMultiplayer && this.remotePlayers.size > 0) {
-            p.downed = true;
-            this.addFloat(p.x, p.y - 30, `ล้มลง! (เหลือ ${p.lives} ชีวิต)`, '#FBBF24');
-          } else {
-            p.hp = Math.round(p.maxHp * 0.75);
-            p.shield = p.maxShield;
-            p.invuln = 2.0;
-            this.enemyBullets = [];
-            this.addFloat(p.x, p.y - 30, `คืนชีพ! (เหลือ ${p.lives} ชีวิต)`, '#34D399');
-          }
-        } else {
-          p.lives = 0; p.eliminated = true;
+        if (!this.isMultiplayer) {
+          p.hp = 0; p.eliminated = true;
           this.endRun(false);
+        } else {
+          p.hp = 0; p.downed = true; p.vx = 0; p.vy = 0;
+          this.addFloat(p.x, p.y - 30, 'ล้มลง! รอเพื่อนชุบ', '#FBBF24');
+          this._checkCoopWipe();
         }
+      }
+    }
+
+    _checkCoopWipe() {
+      if (!this.isMultiplayer || !this.running) return;
+      const mates = Array.from(this.remotePlayers.values());
+      const expected = Math.max(0, (this.mp.players.size || 1) - 1);
+      const meDown = this.player.downed || this.player.eliminated;
+      const matesDown = mates.length >= expected && mates.every(rp => rp.downed || rp.eliminated);
+      if (meDown && matesDown) {
+        this.endRun(false);
       }
     }
 
