@@ -65,7 +65,27 @@ const DungeonGen = require('../src/dungeonGenerator.js');
 const MathSystem = require('../src/mathDatabase.js');
 
 // Zero-dependency RFC 6455 WebSocket upgrade + framing for standalone Node 18 execution
+
+// Render's free WebSocket proxy drops frames larger than ~4KB, so large
+// messages are split into small chunk envelopes and reassembled on the peer.
+const WS_CHUNK_BYTES = 3000;
+const WS_CHUNK_THRESHOLD = 3000;
+function splitWsText(text) {
+  const buf = Buffer.from(text, 'utf8');
+  if (buf.length <= WS_CHUNK_THRESHOLD) return null;
+  const parts = [];
+  let start = 0;
+  while (start < buf.length) {
+    let end = Math.min(start + WS_CHUNK_BYTES, buf.length);
+    while (end < buf.length && (buf[end] & 0xc0) === 0x80) end--;
+    parts.push(buf.subarray(start, end).toString('utf8'));
+    start = end;
+  }
+  return parts;
+}
+
 class MiniWSServer {
+  static _chunkSeq = 0;
   constructor(server) {
     this.clients = new Set();
     server.on('upgrade', (req, socket) => {
@@ -116,7 +136,21 @@ class MiniWSServer {
           }
           if (opcode === 10) continue; // Pong frame
           if (opcode === 1 && this.onMessage) {
-            try { this.onMessage(client, JSON.parse(payload.toString('utf8'))); } catch (_) {}
+            try {
+              const obj = JSON.parse(payload.toString('utf8'));
+              if (obj && obj.__mw_chunk) {
+                const c = obj.__mw_chunk;
+                let st = client._rxChunk;
+                if (!st || st.id !== c.id) st = client._rxChunk = { id: c.id, n: c.n, parts: [] };
+                st.parts[c.i] = c.d;
+                if (st.parts.filter(x => x !== undefined).length === st.n) {
+                  client._rxChunk = null;
+                  this.onMessage(client, JSON.parse(st.parts.join('')));
+                }
+              } else {
+                this.onMessage(client, obj);
+              }
+            } catch (_) {}
           }
         }
       });
@@ -148,7 +182,17 @@ class MiniWSServer {
 
   _sendFrame(socket, text) {
     if (socket.destroyed) return;
-    try { socket.write(MiniWSServer.encodeFrame(text)); } catch (_) {}
+    try {
+      const parts = splitWsText(text);
+      if (!parts) {
+        socket.write(MiniWSServer.encodeFrame(text));
+        return;
+      }
+      const id = (++MiniWSServer._chunkSeq).toString(36);
+      for (let i = 0; i < parts.length; i++) {
+        socket.write(MiniWSServer.encodeFrame(JSON.stringify({ __mw_chunk: { id, i, n: parts.length, d: parts[i] } })));
+      }
+    } catch (_) {}
   }
 }
 

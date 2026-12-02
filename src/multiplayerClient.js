@@ -12,6 +12,24 @@
     return 'wss://' + s;
   }
 
+
+  const WS_CHUNK_BYTES = 3000;
+  const WS_CHUNK_THRESHOLD = 3000;
+  let chunkSeq = 0;
+  function splitWsText(text) {
+    const bytes = new TextEncoder().encode(text);
+    if (bytes.length <= WS_CHUNK_THRESHOLD) return null;
+    const parts = [];
+    let start = 0;
+    while (start < bytes.length) {
+      let end = Math.min(start + WS_CHUNK_BYTES, bytes.length);
+      while (end < bytes.length && (bytes[end] & 0xc0) === 0x80) end--;
+      parts.push(new TextDecoder().decode(bytes.subarray(start, end)));
+      start = end;
+    }
+    return parts;
+  }
+
   class MultiplayerClient {
     constructor() {
       this.playerId = 'p_' + Math.random().toString(36).slice(2, 8);
@@ -98,6 +116,7 @@
           this.transport = 'ws';
           this.connStatus = 'connecting';
           this._outQueue = [];
+          this._rxChunk = null;
           const ws = new WebSocket(wsUrl);
           this.ws = ws;
           ws.onopen = () => {
@@ -119,7 +138,7 @@
             this.emitLocal('lobby_update', this.getLobbyState());
           };
           ws.onmessage = ev => {
-            try { this._handleMessage(JSON.parse(ev.data)); } catch (_) {}
+            this._handleRawMessage(ev.data);
           };
           ws.onerror = () => {
             if (this.ws !== ws) return;
@@ -155,13 +174,41 @@
       const packet = { ...msg, senderId: this.playerId, roomCode: this.roomCode };
       if (this.transport === 'ws' && this.ws) {
         if (this.ws.readyState === 1) {
-          this.ws.send(JSON.stringify(packet));
+          this._sendText(JSON.stringify(packet));
         } else if (this.ws.readyState === 0) {
           this._outQueue.push(packet);
         }
       } else if (this.channel) {
         this.channel.postMessage(packet);
       }
+    }
+
+    _sendText(text) {
+      if (!this.ws || this.ws.readyState !== 1) return;
+      const parts = splitWsText(text);
+      if (!parts) {
+        this.ws.send(text);
+        return;
+      }
+      const id = 'c' + (++chunkSeq).toString(36);
+      for (let i = 0; i < parts.length; i++) {
+        this.ws.send(JSON.stringify({ __mw_chunk: { id, i, n: parts.length, d: parts[i] } }));
+      }
+    }
+
+    _handleRawMessage(data) {
+      let obj;
+      try { obj = JSON.parse(data); } catch (_) { return; }
+      if (obj && obj.__mw_chunk) {
+        const c = obj.__mw_chunk;
+        let st = this._rxChunk;
+        if (!st || st.id !== c.id) st = this._rxChunk = { id: c.id, n: c.n, parts: [] };
+        st.parts[c.i] = c.d;
+        if (st.parts.filter(x => x !== undefined).length !== st.n) return;
+        this._rxChunk = null;
+        try { obj = JSON.parse(st.parts.join('')); } catch (_) { return; }
+      }
+      this._handleMessage(obj);
     }
 
     setReady(ready, profile) {
@@ -298,6 +345,7 @@
         try { oldWs.close(); } catch (_) {}
       }
       this._outQueue = [];
+      this._rxChunk = null;
       this.roomCode = null;
       this.isHost = false;
       this.connStatus = 'idle';
