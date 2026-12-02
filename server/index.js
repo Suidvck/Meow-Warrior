@@ -1,6 +1,54 @@
 // MEOW WARRIOR — Authoritative Node.js WebSocket Multiplayer Server (Max 4 Players / Room)
 const http = require('http');
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const PUBLIC_ROOT = path.join(__dirname, '..');
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8'
+};
+
+function serveStatic(req, res) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch (_) {
+    res.writeHead(400); return res.end('Bad Request');
+  }
+  if (pathname === '/') pathname = '/index.html';
+  const filePath = path.normalize(path.join(PUBLIC_ROOT, pathname));
+  if (!filePath.startsWith(PUBLIC_ROOT + path.sep)) {
+    res.writeHead(403); return res.end('Forbidden');
+  }
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Not Found');
+    }
+    const type = MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+    const headers = { 'Content-Type': type, 'Content-Length': stat.size };
+    if (pathname.startsWith('/assets/')) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    res.writeHead(200, headers);
+    fs.createReadStream(filePath).pipe(res);
+  });
+}
 const DungeonGen = require('../src/dungeonGenerator.js');
 const MathSystem = require('../src/mathDatabase.js');
 
@@ -199,8 +247,12 @@ class AuthoritativeRoomServer {
 function startServer(port = process.env.PORT || 8080) {
   const manager = new AuthoritativeRoomServer();
   const server = http.createServer((req, res) => {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ service: 'MEOW WARRIOR Authoritative Server', activeRooms: manager.rooms.size }));
+    const pathname = (req.url || '/').split('?')[0];
+    if (pathname === '/health' || pathname === '/api/status') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(JSON.stringify({ service: 'MEOW WARRIOR Authoritative Server', activeRooms: manager.rooms.size }));
+    }
+    serveStatic(req, res);
   });
   const wss = new MiniWSServer(server);
   wss.onMessage = (client, msg) => {
