@@ -838,7 +838,7 @@
         </div>
         <div style="margin-bottom:8px;">
           <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:4px;color:#D6C2FF;">URL เซิร์ฟเวอร์ออนไลน์ (Render / Railway — วาง https:// หรือ wss:// ได้เลย)</label>
-          <input id="wsUrlInput" type="text" placeholder="เช่น https://meow-warrior.onrender.com (เว้นว่าง = เล่นข้ามแท็บในเครื่อง)" />
+          <input id="wsUrlInput" type="text" placeholder="wss://meow-warrior.onrender.com (เว้นว่าง = ใช้เซิร์ฟเวอร์ออนไลน์อัตโนมัติ)" />
         </div>
         <p style="font-size:11.5px;margin:4px 0 0;opacity:0.8;">เล่นข้ามเครื่อง: ใส่ URL เซิร์ฟเวอร์เดียวกันทั้ง 2 เครื่องแล้วกดสร้าง/เข้าร่วมห้อง (ระบบจะจำ URL ไว้ให้อัตโนมัติ)</p>
       </div>
@@ -1179,6 +1179,24 @@
       const minimap = document.getElementById('minimap');
       const mctx = minimap.getContext('2d');
 
+      const DEFAULT_WS_URL = 'wss://meow-warrior.onrender.com';
+      function defaultWsUrl() {
+        if (!/^https?:$/.test(location.protocol)) return '';
+        const host = location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '') return '';
+        if (/onrender\.com$/i.test(host)) return location.origin.replace(/^http/i, 'ws');
+        return DEFAULT_WS_URL;
+      }
+      function currentWsUrl() {
+        const typed = (document.getElementById('wsUrlInput').value || '').trim();
+        if (typed) return typed;
+        try {
+          const saved = (localStorage.getItem('meow_warrior_ws_url') || '').trim();
+          if (saved) return saved;
+        } catch (_) {}
+        return defaultWsUrl();
+      }
+
       let currentSkillIsMajor = false;
       let charTab = 'cats';
       let toastTimer = null;
@@ -1204,6 +1222,7 @@
           const wsInp = document.getElementById('wsUrlInput');
           if (wsInp && !wsInp.value) {
             try { wsInp.value = localStorage.getItem('meow_warrior_ws_url') || ''; } catch (_) {}
+            if (!wsInp.value) wsInp.value = defaultWsUrl();
           }
           renderMathPicker('lobby');
         }
@@ -2486,7 +2505,7 @@
           return showToast('กรุณาตั้งชื่อผู้เล่นของคุณก่อนสร้างห้อง!');
         }
         setPlayerNameAll(typed);
-        const code = engine.mp.createRoom(engine.getProfile(), document.getElementById('wsUrlInput').value.trim());
+        const code = engine.mp.createRoom(engine.getProfile(), currentWsUrl());
         showToast(`สร้างห้อง ${code} ในชื่อ "${engine.save.playerName}" เรียบร้อย!`);
       });
       document.getElementById('btnJoinRoom').addEventListener('click', () => {
@@ -2498,7 +2517,7 @@
         setPlayerNameAll(typed);
         const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
         if (!code) return showToast('กรุณากรอกรหัสห้อง 4 ตัวอักษร');
-        engine.mp.joinRoom(code, engine.getProfile(), document.getElementById('wsUrlInput').value.trim());
+        engine.mp.joinRoom(code, engine.getProfile(), currentWsUrl());
         renderLobby(engine.mp.getLobbyState());
         showToast(`กำลังเข้าร่วมห้อง ${code}...`);
       });
