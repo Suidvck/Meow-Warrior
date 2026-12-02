@@ -257,12 +257,17 @@
           if (st.name) prev.name = st.name;
           if (st.sprite) prev.sprite = st.sprite;
           if (st.stickers) prev.stickers = st.stickers;
+          if (st.cosmeticId !== undefined) prev.cosmeticId = st.cosmeticId;
+          if (st.moving !== undefined) prev.moving = st.moving;
+          if (st.facing !== undefined) prev.facing = st.facing;
+          if (st.variantId !== undefined) prev.variantId = st.variantId;
           if (Math.hypot(prev.x - st.x, prev.y - st.y) > 240) { prev.x = st.x; prev.y = st.y; }
           prev.lastSeen = performance.now();
         } else {
           this.remotePlayers.set(st.id, { ...st, tx: st.x, ty: st.y, lastSeen: performance.now() });
         }
       });
+      this.mp.on('remote_player_attack', a => this._spawnRemoteAttack(a));
       this.mp.on('shared_reward', ({ exp, coins }) => this._addSharedRewardsLocal(exp, coins));
       this.mp.on('team_math_effect', correct => this._applyTeamMathEffect(correct));
       this.mp.on('revive_player', targetId => {
@@ -1271,7 +1276,9 @@
           maxHp: this.player.maxHp,
           lives: this.player.lives,
           downed: this.player.downed,
-          eliminated: this.player.eliminated
+          eliminated: this.player.eliminated,
+          moving: Math.hypot(this.player.vx, this.player.vy) > 22,
+          facing: this.player.facing || 1
         };
         if (sendFullMeta) {
           pState.name = this.player.name;
@@ -1422,6 +1429,21 @@
         ? Math.atan2(this.lockedTarget.y - p.y, this.lockedTarget.x - p.x)
         : this.aimAngle;
       p.facing = Math.cos(baseAng) >= 0 ? 1 : -1;
+
+      if (this.isMultiplayer) {
+        this.mp.broadcastPlayerAttack({
+          x: Math.round(p.x), y: Math.round(p.y),
+          ang: +baseAng.toFixed(3),
+          arch: w.archetype || 'projectile',
+          color: w.color || '#FFB7CE',
+          range: Math.round(w.range || 180),
+          spd: Math.round(w.speed || 380),
+          pellets: w.pellets || (w.archetype === 'star_burst' ? 3 : 1),
+          spread: w.spread || 0.24,
+          symbol: w.mathSymbol || '√',
+          r: w.archetype === 'explosive' ? 11 : 8
+        });
+      }
 
       const isCrit = p.shadowFlurry > 0 || Math.random() < (p.mods.critChance + (w.critBonus || 0));
       let dmg = w.damage * p.mods.damageMult * (this.teamBuffTimer > 0 ? 1.3 : 1);
@@ -1631,6 +1653,12 @@
       for (let i = this.projectiles.length - 1; i >= 0; i--) {
         const b = this.projectiles[i];
         b.life -= dt;
+        if (b.visualOnly) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.life <= 0) this.projectiles.splice(i, 1);
+          continue;
+        }
         if (b.boomerang) {
           b.returnTimer -= dt;
           if (b.returnTimer <= 0) {
@@ -1709,6 +1737,35 @@
               break;
             }
           }
+        }
+      }
+    }
+
+    _spawnRemoteAttack(a) {
+      if (!this.running || !a) return;
+      const x = a.x, y = a.y, ang = a.ang || 0;
+      const color = a.color || '#FFB7CE';
+      const arch = a.arch || '';
+      if (arch.includes('melee') || arch === 'legend_cleave') {
+        this.effects.push({ kind: 'slash', x, y, ang, r: (a.range || 80) * 0.85, color, life: 0.16, maxLife: 0.16 });
+      } else if (arch === 'aoe_slam') {
+        this.effects.push({ kind: 'ring', x, y, r: 16, maxR: a.range || 90, color, life: 0.25, maxLife: 0.25 });
+      } else if (arch === 'beam') {
+        const len = a.range || 180;
+        this.beams.push({ x1: x, y1: y, x2: x + Math.cos(ang) * len, y2: y + Math.sin(ang) * len, color, symbol: a.symbol || '', life: 0.18, maxLife: 0.18 });
+      } else if (arch === 'orbital') {
+        this.effects.push({ kind: 'ring', x, y, r: 20, maxR: 70, color, life: 0.3, maxLife: 0.3 });
+      } else {
+        const n = Math.max(1, a.pellets || 1);
+        for (let i = 0; i < n; i++) {
+          const off = n > 1 ? (i / (n - 1) - 0.5) * (a.spread || 0.24) : 0;
+          const ang2 = ang + off;
+          this.projectiles.push({
+            x: x + Math.cos(ang2) * 20, y: y + Math.sin(ang2) * 20,
+            vx: Math.cos(ang2) * (a.spd || 380), vy: Math.sin(ang2) * (a.spd || 380),
+            r: a.r || 8, dmg: 0, color, mathSymbol: a.symbol || '√',
+            life: 0.5, pierce: true, visualOnly: true
+          });
         }
       }
     }
@@ -2648,7 +2705,55 @@
       for (const rp of this.remotePlayers.values()) {
         this._drawShadow(ctx, rp.x, rp.y + 22, 22);
         ctx.globalAlpha = rp.downed ? 0.5 : 1;
-        this._drawSprite(ctx, rp.sprite, rp.x, rp.y, 64);
+        const rSprite = rp.sprite || 'cat_adventurer';
+        const rSheet = this.sheets[rSprite];
+        const rFps = (rSheet && rSheet.fps) || 8;
+        const rRow = rp.moving ? 1 : 0;
+        const rFIdx = Math.floor(Math.abs(this.time) * rFps) % 4;
+        const rIdleK = [
+          { sx: 1.00, sy: 1.00, rot: 0.0, dy: 0.0 },
+          { sx: 1.03, sy: 0.96, rot: -0.6, dy: 0.6 },
+          { sx: 1.00, sy: 1.00, rot: 0.0, dy: 0.0 },
+          { sx: 0.97, sy: 1.04, rot: 0.6, dy: -0.6 }
+        ];
+        const rWalkK = [
+          { sx: 1.06, sy: 0.92, rot: 6.5, dy: 1.1 },
+          { sx: 0.94, sy: 1.07, rot: 2.0, dy: -4.9 },
+          { sx: 1.06, sy: 0.92, rot: -6.5, dy: 1.1 },
+          { sx: 0.94, sy: 1.07, rot: -2.0, dy: -4.9 }
+        ];
+        const rKf = (rRow === 1 ? rWalkK : rIdleK)[rFIdx];
+        const rPivotY = 25;
+        const rStickers = (Array.isArray(rp.stickers) && rp.stickers.length > 0)
+          ? rp.stickers
+          : (() => {
+              const cos = COSMETICS.find(c => c.id === rp.cosmeticId);
+              if (!cos || !cos.sprite) return [];
+              return [{ cosId: cos.id, x: cos.slot === 'back' ? -10 : 0, y: cos.oy || -26, scale: 1, rot: 0, zIndex: cos.slot === 'back' ? -1 : 1 }];
+            })();
+        ctx.save();
+        ctx.translate(rp.x, rp.y);
+        if ((rp.facing || 1) < 0) ctx.scale(-1, 1);
+        const drawRSticker = (st) => {
+          const cObj = COSMETICS.find(c => c.id === st.cosId);
+          if (!cObj || !cObj.sprite) return;
+          const baseSz = cObj.slot === 'face' ? 30 : cObj.slot === 'body' ? 40 : 38;
+          const sz = baseSz * (st.scale || 1);
+          ctx.save();
+          ctx.translate(0, rPivotY + rKf.dy);
+          ctx.rotate((rKf.rot * Math.PI) / 180);
+          ctx.scale(rKf.sx, rKf.sy);
+          ctx.translate(st.x || 0, (st.y || 0) - rPivotY);
+          if (st.rot) ctx.rotate((st.rot * Math.PI) / 180);
+          this._drawSprite(ctx, cObj.sprite, 0, 0, sz);
+          ctx.restore();
+        };
+        const rBack = rStickers.filter(st => (st.zIndex ?? 1) < 0).sort((a, b) => (a.zIndex ?? -1) - (b.zIndex ?? -1));
+        const rFront = rStickers.filter(st => (st.zIndex ?? 1) >= 0).sort((a, b) => (a.zIndex ?? 1) - (b.zIndex ?? 1));
+        for (const st of rBack) drawRSticker(st);
+        this._drawAnimSheet(ctx, rSprite, 0, -4, 78, rRow, 0);
+        for (const st of rFront) drawRSticker(st);
+        ctx.restore();
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#FFF9F2'; ctx.font = '800 12px "Prompt", sans-serif'; ctx.textAlign = 'center';
         ctx.lineWidth = 3.5; ctx.strokeStyle = '#4A3347';

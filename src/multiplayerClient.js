@@ -234,6 +234,10 @@
       this.send({ type: 'player_state', state });
     }
 
+    broadcastPlayerAttack(attack) {
+      this.send({ type: 'player_attack', attack });
+    }
+
     broadcastHostSnapshot(snapshot) {
       if (!this.isHost) return;
       this.send({ type: 'host_snapshot', snapshot });
@@ -300,6 +304,9 @@
           break;
         case 'player_state':
           this.emitLocal('remote_player_state', msg.state);
+          break;
+        case 'player_attack':
+          this.emitLocal('remote_player_attack', msg.attack);
           break;
         case 'host_snapshot':
           if (!this.isHost) this.emitLocal('host_snapshot', msg.snapshot);
