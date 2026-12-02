@@ -367,7 +367,9 @@ function startServer(port = process.env.PORT || 8080) {
       }
       case 'start_run': {
         const room = manager.rooms.get(client.roomCode);
-        if (room && room.hostId === client.id) {
+        const everyoneReady = room && room.players.size > 0 &&
+          Array.from(room.players.values()).every(p => p.ready);
+        if (room && room.hostId === client.id && everyoneReady) {
           room.inRun = true;
           room.sharedCoins = 0;
           room.sharedExp = 0;

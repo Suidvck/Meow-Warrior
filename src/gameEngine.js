@@ -261,6 +261,8 @@
           if (st.moving !== undefined) prev.moving = st.moving;
           if (st.facing !== undefined) prev.facing = st.facing;
           if (st.variantId !== undefined) prev.variantId = st.variantId;
+          if (st.weaponId !== undefined) prev.weaponId = st.weaponId;
+          if (st.aim !== undefined) prev.aim = st.aim;
           if (Math.hypot(prev.x - st.x, prev.y - st.y) > 240) { prev.x = st.x; prev.y = st.y; }
           prev.lastSeen = performance.now();
         } else {
@@ -1278,7 +1280,9 @@
           downed: this.player.downed,
           eliminated: this.player.eliminated,
           moving: Math.hypot(this.player.vx, this.player.vy) > 22,
-          facing: this.player.facing || 1
+          facing: this.player.facing || 1,
+          weaponId: this.player.weapons[this.player.weaponIdx],
+          aim: +this.aimAngle.toFixed(3)
         };
         if (sendFullMeta) {
           pState.name = this.player.name;
@@ -2753,6 +2757,13 @@
         for (const st of rBack) drawRSticker(st);
         this._drawAnimSheet(ctx, rSprite, 0, -4, 78, rRow, 0);
         for (const st of rFront) drawRSticker(st);
+        const rw = WEAPONS[rp.weaponId];
+        if (rw) {
+          ctx.save();
+          ctx.rotate(rp.aim || 0);
+          this._drawSprite(ctx, rw.sprite, 26, 4, 38);
+          ctx.restore();
+        }
         ctx.restore();
         ctx.globalAlpha = 1;
         ctx.fillStyle = '#FFF9F2'; ctx.font = '800 12px "Prompt", sans-serif'; ctx.textAlign = 'center';

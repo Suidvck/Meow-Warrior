@@ -1907,7 +1907,14 @@
           cBadge.textContent = txt;
           cBadge.style.color = col;
         }
-        document.getElementById('btnStartCoop').style.display = st.isHost ? 'inline-flex' : 'none';
+        const btnStart = document.getElementById('btnStartCoop');
+        const allReady = st.players.length > 0 && st.players.every(p => p.ready);
+        btnStart.style.display = st.isHost ? 'inline-flex' : 'none';
+        btnStart.disabled = !allReady;
+        btnStart.textContent = allReady ? 'เริ่มเกม' : 'รอทุกคนพร้อม';
+        const mePl = st.players.find(p => p.id === engine.mp.playerId);
+        const rBtn = document.getElementById('btnToggleReady');
+        if (rBtn) rBtn.textContent = mePl && mePl.ready ? 'พร้อมแล้ว ✓' : 'กดพร้อม';
         const msEl = document.getElementById('lobbyMathSummary');
         if (msEl) {
           const mc = getMathConfig();
