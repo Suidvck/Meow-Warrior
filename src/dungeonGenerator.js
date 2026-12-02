@@ -107,12 +107,15 @@
       const j = Math.floor(Math.random() * (i + 1));
       [middleKeys[i], middleKeys[j]] = [middleKeys[j], middleKeys[i]];
     }
-    const specials = ['treasure', 'shop', (Math.random() < 0.55 ? 'rest' : 'secret')];
+    const specials = ['treasure'];
+    if (Math.random() < 0.5) specials.push('shop');
+    if (Math.random() < 0.5) specials.push(Math.random() < 0.55 ? 'rest' : 'secret');
+    const maxSpecial = Math.max(1, middleKeys.length - Math.max(1, Math.ceil(middleKeys.length * 0.6)));
     for (let i = 0; i < middleKeys.length; i++) {
       const k = middleKeys[i];
-      if (i < specials.length && i < Math.max(1, middleKeys.length - 1)) {
+      if (i < specials.length && i < maxSpecial) {
         grid.get(k).type = specials[i];
-      } else if (Math.random() < 0.35 && middleKeys.length >= 3) {
+      } else if (Math.random() < 0.3 && middleKeys.length >= 3) {
         grid.get(k).type = 'elite';
       } else {
         grid.get(k).type = 'combat';
