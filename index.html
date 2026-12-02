@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>เหมียวนักรบ (MEOW WARRIOR) — เกมตะลุยดันเจี้ยนพาสเทล</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Prompt:wght@400;500;600;700;800&display=swap" />
+
+<style>
+    :root {
+      --pink: #FFB7CE;
+      --pink-soft: #FFD6E5;
+      --lavender: #D6C2FF;
+      --purple: #9D7FD3;
+      --mint: #B8F2D6;
+      --blue: #BBE2FF;
+      --cream: #FFF9F2;
+      --peach: #FFC8A2;
+      --ink: #4A3347;
+      --red: #E84A5F;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    button img, .round-btn img, .item-tile img, .skill-card img, .cine-avatar img {
+      pointer-events: none;
+    }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Prompt', system-ui, -apple-system, sans-serif;
+      background: #140B1E; color: #FFF7F2;
+    }
+    .screen {
+      position: fixed; inset: 0; display: none; flex-direction: column;
+      align-items: center; justify-content: flex-start; z-index: 10;
+      padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 78% 12%, rgba(255, 196, 178, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 20% 85%, rgba(157, 127, 211, 0.20) 0%, transparent 50%),
+        linear-gradient(160deg, #261638 0%, #180E26 55%, #10081A 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    .screen > .card {
+      margin: auto 0;
+      flex-shrink: 0;
+    }
+    #charsScreen.studio-open #charsGrid {
+      max-height: none;
+      overflow-y: visible;
+    }
+    .screen.active { display: flex; }
+    .card {
+      background: rgba(30, 18, 44, 0.88); backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 214, 229, 0.28); border-radius: 22px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 248, 0.14);
+      padding: 18px; width: 100%; max-width: 560px; color: #FFF7F2;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit; font-weight: 800; font-size: 14.5px; color: #241330;
+      background: linear-gradient(180deg, #FFC8DC 0%, #FF9BBE 100%);
+      border: 1.5px solid rgba(255, 240, 248, 0.55); border-radius: 14px;
+      padding: 10px 18px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255, 155, 190, 0.28);
+      transition: transform 0.1s, filter 0.15s, background 0.15s;
+    }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: translateY(2px) scale(0.98); }
+    .btn-lav { background: linear-gradient(180deg, #E2D2FF 0%, #C2A8F5 100%); color: #221333; box-shadow: 0 4px 14px rgba(194, 168, 245, 0.25); }
+    .btn-mint { background: linear-gradient(180deg, #CCF7E4 0%, #8AE6BE 100%); color: #122E24; box-shadow: 0 4px 14px rgba(138, 230, 190, 0.25); }
+    .btn-cream { background: rgba(255, 249, 242, 0.11); color: #FFF7F2; border-color: rgba(255, 214, 229, 0.28); box-shadow: none; }
+    .btn-cream:hover { background: rgba(255, 183, 206, 0.22); }
+    .btn-red { background: linear-gradient(180deg, #FDA4AF 0%, #F43F5E 100%); color: #FFF9F2; border-color: rgba(255,220,225,0.45); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 11px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
+      background: rgba(24, 14, 36, 0.78); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 214, 229, 0.28); border-radius: 999px;
+      font-weight: 800; font-size: 12.5px; color: #FFF7F2;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 440px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Cinematic Atmospheric Main Menu (TLOU2-Inspired Minimalist Composition) */
+    #menuScreen {
+      position: fixed; inset: 0; padding: 0; overflow: hidden;
+      background: #160D1E; justify-content: flex-start; align-items: stretch;
+    }
+    .menu-bg-art {
+      position: absolute; inset: -3%; background-size: cover; background-position: 68% center;
+      animation: cineDrift 26s ease-in-out infinite alternate;
+      filter: contrast(1.04) saturate(1.05);
+    }
+    @keyframes cineDrift {
+      0% { transform: scale(1.02) translate(0px, 0px); }
+      100% { transform: scale(1.07) translate(-12px, -6px); }
+    }
+    .menu-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(18, 10, 26, 0.88) 0%, rgba(22, 13, 32, 0.62) 34%, rgba(22, 13, 32, 0.14) 68%, rgba(18, 10, 26, 0.25) 100%),
+        linear-gradient(180deg, rgba(18, 10, 26, 0.35) 0%, transparent 25%, transparent 72%, rgba(18, 10, 26, 0.72) 100%);
+    }
+    #menuDustCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+    }
+    .cine-content {
+      position: relative; z-index: 3; width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: max(36px, env(safe-area-inset-top)) clamp(22px, 6vw, 72px) max(22px, env(safe-area-inset-bottom));
+    }
+    .cine-left {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+      max-width: 420px; margin-top: clamp(6px, 4vh, 36px);
+    }
+    .cine-title {
+      font-family: 'Cinzel', 'Prompt', serif;
+      margin: 0; font-size: clamp(28px, 4.8vw, 46px); font-weight: 800;
+      letter-spacing: 0.18em; color: #FFF7F2; line-height: 1.08;
+      text-shadow: 0 2px 24px rgba(255, 183, 206, 0.38), 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    .cine-subtitle {
+      font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+      color: rgba(255, 214, 229, 0.78); margin-bottom: clamp(18px, 3.5vh, 34px);
+    }
+    .cine-nav {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+    }
+    .cine-item {
+      background: transparent; border: none; padding: 8px 0 8px 16px;
+      font-family: inherit; font-size: clamp(16px, 2.2vw, 20px); font-weight: 700;
+      letter-spacing: 0.06em; color: rgba(255, 249, 242, 0.62); cursor: pointer;
+      position: relative; text-align: left; transition: color 0.18s, transform 0.18s, text-shadow 0.18s;
+    }
+    .cine-item::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%) scaleY(0);
+      width: 3px; height: 20px; border-radius: 99px; background: #FFB7CE;
+      box-shadow: 0 0 10px rgba(255, 183, 206, 0.9); transition: transform 0.18s;
+    }
+    .cine-item:hover, .cine-item:focus-visible, .cine-item.primary {
+      color: #FFF9F2; transform: translateX(6px);
+      text-shadow: 0 0 16px rgba(255, 214, 229, 0.55);
+    }
+    .cine-item:hover::before, .cine-item:focus-visible::before, .cine-item.primary::before {
+      transform: translateY(-50%) scaleY(1);
+    }
+    .cine-item.primary {
+      font-size: clamp(19px, 2.6vw, 23px); font-weight: 800; color: #FFF9F2;
+      margin-bottom: 10px;
+    }
+    .cine-spacer { height: 14px; }
+    .cine-footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; width: 100%;
+    }
+    .cine-hero-bar {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(22, 13, 32, 0.68); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 214, 229, 0.28); border-radius: 999px;
+      padding: 6px 12px 6px 8px; color: rgba(255, 249, 242, 0.92);
+      max-width: 100%;
+    }
+    .cine-avatar { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
+    .cine-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .cine-mini-btn {
+      background: rgba(24, 14, 36, 0.72); border: 1px solid rgba(255, 214, 229, 0.30);
+      color: #FFF9F2; border-radius: 999px; padding: 5px 11px; font-family: inherit;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .cine-mini-btn:hover { background: rgba(255, 183, 206, 0.28); }
+    .color-dots { display: inline-flex; gap: 6px; align-items: center; margin-left: 4px; }
+    .color-dot {
+      width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,249,242,0.8); cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .color-dot.active { transform: scale(1.25); box-shadow: 0 0 8px rgba(255, 183, 206, 0.9); }
+    .cine-meta {
+      font-size: 12px; font-weight: 600; color: rgba(255, 249, 242, 0.85);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+    }
+    .cine-stat-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(22, 13, 32, 0.68); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 214, 229, 0.22); border-radius: 999px;
+      padding: 5px 11px; white-space: nowrap; font-size: 12px; font-weight: 700;
+    }
+    @media (max-width: 560px) {
+      .cine-footer { flex-direction: column; align-items: stretch; gap: 8px; }
+      .cine-hero-bar { width: 100%; justify-content: space-between; }
+      .cine-meta { width: 100%; justify-content: space-between; }
+    }
+
+    /* Gameplay Screen */
+    #gameScreen { background: #140B1E; padding: 0; overflow: hidden; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* HUD Overlay */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none; z-index: 20; display: none; touch-action: none;
+    }
+    #hud.active { display: block; }
+    .hud-top-left {
+      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px;
+      display: flex; flex-direction: column; gap: 5px; width: min(200px, 44vw);
+    }
+    .bar-wrap {
+      background: rgba(74,51,71,0.85); border: 2.5px solid var(--ink); border-radius: 10px;
+      height: 18px; position: relative; overflow: hidden;
+    }
+    .bar-fill { height: 100%; transition: width 0.12s; }
+    .bar-label {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #FFF9F2; text-shadow: 0 1px 2px #4A3347;
+    }
+    .hud-top-right {
+      position: absolute; top: max(10px, env(safe-area-inset-top)); right: 10px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto;
+    }
+    #minimap {
+      width: 96px; height: 76px; background: rgba(42,31,51,0.82);
+      border: 2.5px solid var(--cream); border-radius: 12px;
+    }
+    .hud-top-center {
+      position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 5px; width: min(360px, 92vw);
+    }
+    #bossBarWrap { display: none; width: 100%; }
+    #bossBarWrap.show { display: block; }
+
+    /* Non-pausing Compact Combat Math Banner */
+    #combatMathBar {
+      display: none; pointer-events: auto; width: 100%;
+      background: rgba(26, 15, 39, 0.90); backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 183, 206, 0.48); border-radius: 16px;
+      padding: 8px 11px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+    }
+    #combatMathBar.show { display: block; }
+    .math-q-compact { font-size: 13px; font-weight: 700; color: #FFF7F2; margin-bottom: 7px; line-height: 1.3; }
+    .math-opts-compact { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .math-opts-compact.tf-mode { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .math-opt-btn.tf-true {
+      background: rgba(52, 211, 153, 0.22); border-color: rgba(110, 231, 183, 0.65); color: #CCF7E4;
+    }
+    .math-opt-btn.tf-true:hover { background: rgba(52, 211, 153, 0.36); border-color: #6EE7B7; }
+    .math-opt-btn.tf-false {
+      background: rgba(244, 63, 94, 0.22); border-color: rgba(253, 164, 175, 0.65); color: #FFE4E6;
+    }
+    .math-opt-btn.tf-false:hover { background: rgba(244, 63, 94, 0.36); border-color: #FDA4AF; }
+    .math-opt-btn {
+      touch-action: none;
+      background: rgba(214, 194, 255, 0.18); border: 1.5px solid rgba(214, 194, 255, 0.45); border-radius: 12px;
+      min-height: 42px; padding: 8px 6px; font-size: 13.5px; font-weight: 800; color: #FFF7F2; cursor: pointer;
+      transition: background 0.12s, transform 0.08s;
+    }
+    .math-opt-btn:hover { background: rgba(255, 183, 206, 0.32); border-color: #FFB7CE; }
+    @media (max-width: 600px) {
+      .hud-top-left { width: min(176px, 46vw); }
+      #minimap { width: 82px; height: 64px; }
+      .hud-top-center { top: max(124px, calc(env(safe-area-inset-top) + 114px)); width: 92vw; }
+    }
+    .math-opt-btn:active { background: var(--mint); transform: scale(0.96); }
+
+    /* Mobile Controls (Bottom Left Joystick, Bottom Right Skill + Weapon + Interact) */
+    #joyZone {
+      position: absolute; left: 16px; bottom: max(18px, env(safe-area-inset-bottom));
+      width: 118px; height: 118px; border-radius: 50%; pointer-events: auto; touch-action: none; z-index: 25;
+      background: rgba(255,249,242,0.22); border: 3px solid rgba(255,249,242,0.55);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #joyKnob {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--pink); border: 3px solid var(--ink);
+      box-shadow: 0 3px 0 var(--ink); pointer-events: none;
+    }
+    .hud-bottom-right {
+      position: absolute; right: 16px; bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; z-index: 24;
+    }
+    .action-row { display: flex; align-items: flex-end; gap: 10px; pointer-events: auto; }
+    .round-btn {
+      width: 66px; height: 66px; border-radius: 50%; border: 3.5px solid var(--ink); touch-action: none;
+      background: var(--pink); box-shadow: 0 4px 0 var(--ink); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; font-weight: 900; font-size: 11px; color: var(--ink);
+    }
+    .round-btn img { width: 34px; height: 34px; object-fit: contain; }
+    .round-btn.skill-btn { width: 62px; height: 62px; background: var(--lavender); }
+    .round-btn.weapon-btn { width: 58px; height: 58px; background: rgba(34, 20, 50, 0.90); color: #FFF7F2; border-color: rgba(255,214,229,0.55); }
+    .round-btn.action-btn {
+      width: 92px; height: 92px; background: linear-gradient(180deg, #FFC8DB 0%, #FF9EBD 100%);
+      border-width: 4px; box-shadow: 0 5px 0 var(--ink); touch-action: none;
+    }
+    .round-btn.action-btn:active, .round-btn.action-btn.pressed {
+      transform: translateY(3px) scale(0.96); box-shadow: 0 2px 0 var(--ink);
+    }
+    .round-btn.action-btn.mode-interact {
+      background: linear-gradient(180deg, #D1FAE5 0%, #6EE7B7 100%);
+      animation: pulseAct 0.9s infinite alternate;
+    }
+    @keyframes pulseAct { from { box-shadow: 0 5px 0 var(--ink), 0 0 0 0 rgba(110,231,183,0.7); } to { box-shadow: 0 5px 0 var(--ink), 0 0 0 10px rgba(110,231,183,0); } }
+    .action-prompt-pill {
+      display: none; position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: max(152px, calc(env(safe-area-inset-bottom) + 144px));
+      max-width: 88vw; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: rgba(26, 15, 39, 0.90); backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(184, 242, 214, 0.65); border-radius: 999px;
+      padding: 5px 14px; font-size: 12px; font-weight: 800; color: #CCF7E4;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45); pointer-events: none; z-index: 22;
+    }
+    .action-prompt-pill.show { display: inline-flex; }
+    .cd-mask {
+      position: absolute; inset: 0; background: rgba(42,31,51,0.68); color: #FFF9F2;
+      display: none; align-items: center; justify-content: center; font-size: 15px; font-weight: 900;
+    }
+
+    /* Desktop Adaptive Hints */
+    @media (min-width: 900px) {
+      #joyZone { opacity: 0.65; }
+      #joyZone:hover { opacity: 1; }
+    }
+
+    /* Modals & Dark-Pastel Sanctuary Cards */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(12, 6, 20, 0.78); backdrop-filter: blur(6px); z-index: 40;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .skill-card {
+      background: rgba(48, 30, 68, 0.82); border: 1.5px solid rgba(214, 194, 255, 0.32); border-radius: 16px;
+      padding: 13px; text-align: center; cursor: pointer; color: #FFF7F2;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transition: transform 0.14s, border-color 0.14s, background 0.14s;
+    }
+    .skill-card:hover { transform: translateY(-3px); background: rgba(74, 45, 102, 0.92); border-color: #FFB7CE; }
+    .skill-card.major {
+      background: linear-gradient(180deg, rgba(120, 76, 36, 0.55) 0%, rgba(46, 28, 66, 0.92) 100%);
+      border-color: #FBBF24; box-shadow: 0 0 20px rgba(251, 191, 36, 0.25);
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(24, 14, 36, 0.94); color: #FFF7F2;
+      border: 1.5px solid rgba(255, 183, 206, 0.45);
+      padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 13px; z-index: 60; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .toast.show { display: block; }
+    .item-tile {
+      background: rgba(46, 29, 66, 0.72); border: 1.5px solid rgba(214, 194, 255, 0.24); border-radius: 16px; padding: 11px 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #FFF7F2;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .item-tile:hover { border-color: rgba(255, 183, 206, 0.48); }
+    .item-tile.selected {
+      background: rgba(88, 52, 114, 0.82); border-color: #FFB7CE;
+      box-shadow: 0 0 0 2px rgba(255, 183, 206, 0.4), 0 0 18px rgba(255, 183, 206, 0.22);
+    }
+    .item-tile img { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35)); }
+    .badge {
+      font-size: 10.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25); background: var(--mint); color: #1F122B;
+    }
+    input[type="text"] {
+      user-select: text; -webkit-user-select: text; -webkit-touch-callout: default;
+      width: 100%; padding: 9px 12px; border: 1.5px solid rgba(255, 214, 229, 0.32); border-radius: 12px;
+      font-family: inherit; font-weight: 700; font-size: 14px;
+      background: rgba(16, 9, 25, 0.72); color: #FFF7F2;
+    }
+    input[type="text"]::placeholder { color: rgba(255, 240, 248, 0.45); }
+    .scroll-box { max-height: 54vh; overflow-y: auto; padding-right: 4px; }
+
+    /* === CINEMATIC START & SCENE TRANSITION LAYER === */
+    #menuScreen.is-departing .menu-bg-art {
+      animation: none;
+      transform: scale(1.14) translate(-8px, -4px);
+      filter: brightness(0.42) contrast(1.1) saturate(0.95);
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), filter 0.78s ease;
+    }
+    #menuScreen.is-departing .cine-content {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(3px);
+      transition: opacity 0.52s ease, transform 0.62s ease, filter 0.52s ease;
+    }
+    #menuScreen .cine-content {
+      transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+    }
+
+    #hud {
+      opacity: 1;
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #hud.cine-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #cineTransition {
+      position: fixed; inset: 0; z-index: 95;
+      pointer-events: none; display: none;
+      align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #cineTransition.active {
+      display: flex;
+    }
+    #cineTransition.blocking {
+      pointer-events: auto;
+    }
+    .cine-curtain {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 48%, #12091B 0%, #07040C 58%, #030205 100%);
+      opacity: 0;
+      transition: opacity 0.72s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #cineTransition.curtain-dark .cine-curtain {
+      opacity: 1;
+    }
+    #cineTransition.curtain-fast .cine-curtain {
+      transition-duration: 0.38s;
+    }
+    #cineTransition.curtain-reveal .cine-curtain {
+      opacity: 0;
+      transition: opacity 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Cinema 2.35:1 Letterbox Bars */
+    .cine-bar {
+      position: absolute; left: 0; right: 0;
+      height: clamp(36px, 8.8vh, 82px);
+      background: #040207;
+      z-index: 3;
+      transition: transform 0.82s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .cine-bar-top { top: 0; transform: translateY(-102%); }
+    .cine-bar-bottom { bottom: 0; transform: translateY(102%); }
+    #cineTransition.bars-in .cine-bar-top { transform: translateY(0); }
+    #cineTransition.bars-in .cine-bar-bottom { transform: translateY(0); }
+
+    /* Center Chapter Title Card */
+    .cine-card {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 0 24px; max-width: 680px;
+      opacity: 0; transform: translateY(10px) scale(0.985);
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    #cineTransition.card-show .cine-card {
+      opacity: 1; transform: translateY(0) scale(1);
+    }
+    .cine-kicker {
+      font-family: 'Cinzel', 'Prompt', serif;
+      font-size: clamp(11px, 1.5vw, 13px); font-weight: 700;
+      letter-spacing: 0.32em; text-transform: uppercase;
+      color: rgba(255, 183, 206, 0.88);
+      text-shadow: 0 0 14px rgba(255, 183, 206, 0.45);
+      margin-bottom: 12px;
+    }
+    .cine-rule {
+      width: clamp(110px, 24vw, 210px); height: 1.5px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 183, 206, 0.9) 50%, transparent 100%);
+      box-shadow: 0 0 12px rgba(255, 183, 206, 0.6);
+      transform: scaleX(0); opacity: 0.4;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.6s ease;
+      margin-bottom: 16px;
+    }
+    #cineTransition.card-show .cine-rule {
+      transform: scaleX(1); opacity: 1;
+    }
+    .cine-chapter-title {
+      margin: 0;
+      font-family: 'Prompt', 'Cinzel', sans-serif;
+      font-size: clamp(24px, 4.6vw, 42px); font-weight: 800;
+      letter-spacing: 0.08em; line-height: 1.18;
+      color: #FFF7F2;
+      text-shadow: 0 2px 26px rgba(255, 183, 206, 0.42), 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+    .cine-chapter-sub {
+      margin-top: 10px;
+      font-size: clamp(12.5px, 1.8vw, 15px); font-weight: 600;
+      letter-spacing: 0.12em;
+      color: rgba(255, 240, 248, 0.68);
+    }
+    .cine-skip-hint {
+      position: absolute;
+      right: clamp(18px, 4vw, 36px);
+      bottom: clamp(14px, 3vh, 26px);
+      z-index: 4;
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em;
+      color: rgba(255, 240, 248, 0.42);
+      opacity: 0; transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    #cineTransition.skip-ready .cine-skip-hint {
+      opacity: 1;
+    }
+
+    /* === STICKER DRESS-UP STUDIO === */
+    #dressStudio {
+      display: none;
+      margin-bottom: 12px;
+      background: rgba(20, 11, 31, 0.72);
+      border: 1.5px solid rgba(255, 214, 229, 0.25);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    #dressStudio.show { display: block; }
+    .dress-layout {
+      display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap;
+    }
+    .dress-stage-wrap {
+      flex: 0 0 auto; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    #dressStage {
+      position: relative;
+      width: 210px; height: 210px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 56%, rgba(255, 183, 206, 0.16) 0%, rgba(157, 127, 211, 0.08) 52%, rgba(14, 8, 22, 0.92) 100%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 21px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 21px);
+      border: 1.5px solid rgba(255, 214, 229, 0.34);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      touch-action: none;
+      cursor: default;
+    }
+    .dress-cat-base {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 156px; height: 156px;
+      transform: translate(-50%, calc(-50% - 8px));
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 20;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+    }
+    .dress-sticker {
+      position: absolute;
+      left: 50%; top: 50%;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      border-radius: 10px;
+      transition: filter 0.12s;
+    }
+    .dress-sticker:active { cursor: grabbing; }
+    .dress-sticker img {
+      width: 100%; height: 100%; object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
+    }
+    .dress-sticker.selected {
+      outline: 2px dashed #FFB7CE;
+      outline-offset: 2px;
+      background: rgba(255, 183, 206, 0.14);
+      filter: drop-shadow(0 0 8px rgba(255, 183, 206, 0.65));
+    }
+    .dress-inspector {
+      flex: 1 1 210px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      background: rgba(34, 20, 50, 0.65);
+      border: 1px solid rgba(214, 194, 255, 0.24);
+      border-radius: 14px;
+      padding: 10px 11px;
+      font-size: 12px;
+    }
+    .dress-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .dress-slider {
+      flex: 1; accent-color: #FFB7CE; cursor: pointer;
+    }
+    .z-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+    }
+    .z-badge.front { background: #B8F2D6; color: #122E24; }
+    .z-badge.back { background: #D6C2FF; color: #221333; }
+    .cine-avatar { overflow: visible; }
+    .cine-avatar .mini-sticker {
+      position: absolute; left: 50%; top: 50%;
+      object-fit: contain; pointer-events: none;
+    }
+
+    /* === BALANCED 3-SKILL SELECTION LAYOUT (3-col Desktop, 3 Balanced Horizontal Rows on Mobile) === */
+    #skillCards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      #skillCards {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+      #skillCards .skill-card {
+        flex-direction: row;
+        text-align: left;
+        align-items: center;
+        padding: 11px 13px;
+        gap: 12px;
+      }
+      #skillCards .skill-card-body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        flex: 1;
+        min-width: 0;
+      }
+    }
+    .skill-card-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* === WRONG ANSWER EXPLANATION COUNTDOWN BAR === */
+    .explain-box {
+      background: rgba(255, 183, 206, 0.11);
+      border: 1.5px solid rgba(255, 183, 206, 0.36);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      margin: 10px 0 12px;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .explain-timer-track {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden; margin-bottom: 10px;
+    }
+    .explain-timer-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #FFB7CE 0%, #D6C2FF 100%);
+      transition: width 0.08s linear;
+    }
+
+    /* === INTERACTIVE SPOTLIGHT COACHMARK & PLAYABLE TUTORIAL HUD === */
+    #coachLayer {
+      position: fixed; inset: 0; z-index: 88;
+      pointer-events: none; display: none;
+    }
+    #coachLayer.active { display: block; }
+    #coachSpotlight {
+      position: fixed;
+      border-radius: 16px;
+      border: 2.5px solid #FFB7CE;
+      box-shadow: 0 0 0 9999px rgba(8, 4, 16, 0.72), 0 0 24px rgba(255, 183, 206, 0.85);
+      pointer-events: none;
+      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s, height 0.32s, opacity 0.25s;
+      animation: coachPulse 1.4s ease-in-out infinite alternate;
+    }
+    #coachLayer.no-dim #coachSpotlight {
+      box-shadow: 0 0 0 3px rgba(255, 183, 206, 0.9), 0 0 26px rgba(255, 183, 206, 0.95);
+    }
+    @keyframes coachPulse {
+      from { border-color: #FFB7CE; }
+      to { border-color: #FDE047; }
+    }
+    #coachTip {
+      position: fixed;
+      z-index: 90;
+      width: min(310px, 88vw);
+      background: rgba(24, 13, 38, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 183, 206, 0.65);
+      border-radius: 16px;
+      padding: 11px 13px;
+      color: #FFF7F2;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      pointer-events: auto;
+      transition: left 0.28s ease, top 0.28s ease;
+    }
+    .coach-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 5px;
+    }
+    .coach-msg {
+      font-size: 13px; font-weight: 700; line-height: 1.45; color: #FFF9F2;
+    }
+    .coach-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 8px;
+    }
+    .coach-hand {
+      display: inline-block;
+      animation: handBob 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes handBob {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-4px); }
+    }
+    #btnSkipTutStage {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%; transform: translateX(-50%);
+      z-index: 92;
+      display: none;
+      padding: 6px 14px; font-size: 12px;
+      background: rgba(24, 14, 36, 0.92); color: #FFD6E5;
+      border: 1.5px solid rgba(255, 183, 206, 0.65); border-radius: 999px;
+      font-family: inherit; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    #btnSkipTutStage.show { display: inline-flex; align-items: center; gap: 6px; }
+    </style>
+</head>
+<body>
+
+  <!-- MAIN MENU (Cinematic Atmospheric TLOU2-Inspired Minimalist Title Screen) -->
+  <section id="menuScreen" class="screen active">
+    <div id="menuBgArt" class="menu-bg-art"></div>
+    <div class="menu-scrim"></div>
+    <canvas id="menuDustCanvas"></canvas>
+
+    <div class="cine-content">
+      <div class="cine-left">
+        <h1 class="cine-title">MEOW WARRIOR</h1>
+        <div class="cine-subtitle">เหมียวนักรบแห่งดันเจี้ยนพาสเทล</div>
+        <nav class="cine-nav" aria-label="เมนูหลัก">
+          <button id="btnPlaySolo" class="cine-item primary">เริ่มตะลุยดันเจี้ยน</button>
+          <button id="btnOpenMulti" class="cine-item">เล่นกับเพื่อน Co-op</button>
+          <button id="btnOpenChars" class="cine-item">ร้านค้าและแต่งตัว</button>
+          <div class="cine-spacer"></div>
+          <button id="btnOpenSettings" class="cine-item">ตั้งค่าและการควบคุม</button>
+        </nav>
+      </div>
+
+      <div class="cine-footer">
+        <div class="cine-hero-bar">
+          <button id="btnPrevCat" class="cine-mini-btn" style="padding:2px 8px;" title="ตัวละครก่อนหน้า">‹</button>
+          <div id="menuAvatarBox" class="cine-avatar">
+            <img id="menuCatSprite" alt="Selected Cat" style="z-index:20;" />
+          </div>
+          <div style="text-align:left;line-height:1.2;">
+            <div id="menuCatName" style="font-size:12.5px;font-weight:800;">แมวนักรบเริ่มต้น</div>
+            <div id="menuCatStats" style="font-size:10.5px;opacity:0.78;">เลือด 100 · มานา 180 · ป้องกัน 2</div>
+          </div>
+          <div id="menuColorDots" class="color-dots"></div>
+          <button id="btnNextCat" class="cine-mini-btn" style="padding:2px 8px;" title="ตัวละครถัดไป">›</button>
+          <span id="menuCatSkill" style="display:none;"></span>
+        </div>
+
+        <div class="cine-meta">
+          <button id="btnMenuEditName" class="cine-mini-btn" title="กดเพื่อเปลี่ยนชื่อผู้เล่น">ชื่อ: <b id="menuPlayerName" style="color:#B8F2D6;">เหมียว</b> ✎</button>
+          <span class="cine-stat-pill"><b id="menuPermCoins" style="color:#FFE08A;">150</b> เหรียญ</span>
+          <span class="cine-stat-pill">โลก <b id="menuBestWorld" style="color:#FFB7CE;">1</b></span>
+          <div style="display:inline-flex;gap:6px;margin-left:auto;">
+            <button id="btnMenuFull" class="cine-mini-btn">เต็มจอ</button>
+            <button id="btnMenuMute" class="cine-mini-btn">เสียง: เปิด</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MULTIPLAYER LOBBY -->
+  <section id="lobbyScreen" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:19px;">ห้องเล่นกับเพื่อน (สูงสุด 4 คน)</h2>
+        <button class="btn btn-cream btn-sm" data-nav="menuScreen">กลับ</button>
+      </div>
+      <div id="lobbySetup">
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;color:#FFD6E5;">ชื่อผู้เล่นของคุณ (แสดงให้เพื่อนเห็นในห้อง)</label>
+          <div style="display:flex;gap:6px;">
+            <input id="lobbyNameInput" type="text" maxlength="16" placeholder="ตั้งชื่อเหมียวของคุณ..." />
+            <button id="btnRandName" class="btn btn-lav btn-sm" style="white-space:nowrap;">สุ่มชื่อ</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button id="btnCreateRoom" class="btn">สร้างห้อง</button>
+          <div style="display:flex;gap:6px;">
+            <input id="joinCodeInput" type="text" maxlength="4" placeholder="รหัสห้อง" style="text-transform:uppercase;text-align:center;" />
+            <button id="btnJoinRoom" class="btn btn-mint">เข้าร่วม</button>
+          </div>
+        </div>
+        <details style="font-size:12px;margin-bottom:6px;">
+          <summary style="cursor:pointer;font-weight:700;">ตัวเลือกเสริม: URL เซิร์ฟเวอร์ WebSocket</summary>
+          <input id="wsUrlInput" type="text" placeholder="wss://your-server.example (เว้นว่าง = เล่นข้ามแท็บเบราว์เซอร์)" style="margin-top:6px;" />
+        </details>
+        <p style="font-size:12px;margin:6px 0 0;opacity:0.8;">เปิดเบราว์เซอร์อีกแท็บแล้วกรอกรหัสห้องเดียวกันเพื่อเล่น Co-op ทันที หรือใส่ URL ของเซิร์ฟเวอร์ Node.js</p>
+      </div>
+      <div id="lobbyRoomView" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,183,206,0.12);padding:11px 14px;border:1.5px solid rgba(255,183,206,0.38);border-radius:14px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:11px;font-weight:800;">รหัสห้อง</div>
+            <div id="lobbyCodeDisplay" style="font-size:24px;font-weight:900;letter-spacing:4px;">----</div>
+          </div>
+          <button id="btnCopyCode" class="btn btn-cream btn-sm">คัดลอกรหัส</button>
+        </div>
+        <div id="lobbySlots" class="grid-2" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnToggleReady" class="btn btn-mint" style="flex:1;">พร้อมแล้ว</button>
+          <button id="btnStartCoop" class="btn" style="flex:1;display:none;">เริ่มเกมเลย</button>
+          <button id="btnLeaveLobby" class="btn btn-red btn-sm">ออกห้อง</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTERS & COSMETICS -->
+  <section id="charsScreen" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:19px;">ร้านค้าและแต่งตัว</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="pill"><span id="charsPermCoins">0</span> เหรียญ</span>
+          <button class="btn btn-cream btn-sm" data-nav="menuScreen">กลับ</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <button id="tabCats" class="btn btn-sm" style="flex:1;">ซื้อตัวละคร</button>
+        <button id="tabShopCos" class="btn btn-cream btn-sm" style="flex:1;">ซื้อของตกแต่ง</button>
+        <button id="tabCosmetics" class="btn btn-cream btn-sm" style="flex:1;">แต่งตัวแปะสติ๊กเกอร์</button>
+      </div>
+      <div id="variantBar" style="display:flex;gap:6px;margin-bottom:10px;align-items:center;flex-wrap:wrap;"></div>
+      <div id="dressStudio">
+        <div class="dress-layout">
+          <div class="dress-stage-wrap">
+            <div id="dressStage" title="ลากสติ๊กเกอร์วางตรงไหนบนตัวแมวก็ได้!">
+              <img id="dressCatBase" class="dress-cat-base" alt="Cat Preview" />
+            </div>
+            <div style="font-size:10.5px;opacity:0.75;text-align:center;">ลากของตกแต่งวางตรงไหนก็ได้ · แตะเพื่อเลือกปรับ</div>
+          </div>
+          <div id="dressInspector" class="dress-inspector">
+            <div id="dressEmptyHint" style="margin:auto;text-align:center;opacity:0.78;line-height:1.5;">
+              แตะของตกแต่งด้านล่างเพื่อ <b>แปะลงบนตัวแมว</b><br/>
+              แล้วลากวางตำแหน่ง + ปรับ <b>Z-Index (หน้า/หลังแมว)</b> ได้เลย!
+            </div>
+            <div id="dressControls" style="display:none;flex-direction:column;gap:8px;height:100%;justify-content:space-between;">
+              <div class="dress-row">
+                <b id="stSelName" style="font-size:13px;">โบว์ชมพู</b>
+                <span id="stZBadge" class="z-badge front">หน้าแมว (Z: +1)</span>
+              </div>
+              <div class="dress-row" style="gap:5px;">
+                <button id="btnZDown" class="btn btn-cream btn-sm" style="flex:1;padding:5px 6px;font-size:11.5px;">Z− ลงชั้น</button>
+                <button id="btnZFlip" class="btn btn-lav btn-sm" style="flex:1.2;padding:5px 6px;font-size:11.5px;">สลับหน้า/หลัง</button>
+                <button id="btnZUp" class="btn btn-cream btn-sm" style="flex:1;padding:5px 6px;font-size:11.5px;">Z+ ขึ้นชั้น</button>
+              </div>
+              <div class="dress-row">
+                <span style="min-width:44px;font-weight:700;">ขนาด</span>
+                <input id="stScaleSlider" class="dress-slider" type="range" min="0.55" max="1.65" step="0.05" value="1" />
+                <span id="stScaleVal" style="min-width:34px;text-align:right;font-weight:700;">100%</span>
+              </div>
+              <div class="dress-row">
+                <span style="min-width:44px;font-weight:700;">หมุน</span>
+                <input id="stRotSlider" class="dress-slider" type="range" min="-180" max="180" step="5" value="0" />
+                <span id="stRotVal" style="min-width:34px;text-align:right;font-weight:700;">0°</span>
+              </div>
+              <div class="dress-row" style="gap:6px;margin-top:2px;">
+                <button id="btnStReset" class="btn btn-cream btn-sm" style="flex:1;padding:5px 6px;font-size:11.5px;">รีเซ็ต</button>
+                <button id="btnStRemove" class="btn btn-red btn-sm" style="flex:1;padding:5px 6px;font-size:11.5px;">ถอดชิ้นนี้</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <button id="btnStClearAll" class="btn btn-cream btn-sm" style="flex:1;padding:7px 8px;font-size:11.5px;display:none;">ล้างทั้งหมด</button>
+              <button id="btnStDone" class="btn btn-mint btn-sm" style="flex:1.4;padding:8px 10px;font-size:12.5px;">✓ แปะเสร็จแล้ว</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="charsGrid" class="grid-3 scroll-box"></div>
+    </div>
+  </section>
+
+  <!-- COLLECTION -->
+  <section id="collectionScreen" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:19px;">คลังอาวุธและบอส</h2>
+        <button class="btn btn-cream btn-sm" data-nav="menuScreen">กลับ</button>
+      </div>
+      <div id="collectionGrid" class="grid-2 scroll-box"></div>
+    </div>
+  </section>
+
+
+
+  <!-- SETTINGS -->
+  <section id="settingsScreen" class="screen">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:19px;">ตั้งค่าและการควบคุม</h2>
+        <button class="btn btn-cream btn-sm" data-nav="menuScreen">กลับ</button>
+      </div>
+      <label style="font-size:12px;font-weight:800;display:block;margin-bottom:4px;">ชื่อผู้เล่น</label>
+      <input id="playerNameInput" type="text" maxlength="16" style="margin-bottom:12px;" />
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-weight:800;">เสียงและดนตรี</span>
+        <button id="btnToggleMute" class="btn btn-mint btn-sm">เสียง: เปิด</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-weight:800;">โหมดเต็มจอ (Fullscreen)</span>
+        <button id="btnToggleFull" class="btn btn-lav btn-sm">เต็มจอ</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-weight:800;">คู่มือแนะนำผู้เล่นใหม่</span>
+        <button id="btnReplayTutorial" class="btn btn-cream btn-sm">ดูวิธีเล่นอีกครั้ง</button>
+      </div>
+      <div style="background:rgba(214,194,255,0.10);border:1.5px solid rgba(214,194,255,0.28);border-radius:12px;padding:10px;font-size:12px;line-height:1.5;">
+        <b>มือถือแนวตั้ง:</b> จอยซ้ายบังคับเดิน · ระบบเล็งศัตรูให้อัตโนมัติ · กดปุ่มใหญ่ด้านขวาเพื่อยิง/โจมตี หรือโต้ตอบ (เปิดหีบ ซื้อของ เข้าประตู)<br/>
+        <b>คอมพิวเตอร์:</b> WASD / ลูกศร เดิน · คลิกซ้าย หรือกด J / E เพื่อโจมตีและโต้ตอบ · Space ใช้สกิล · Q สลับอาวุธ
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMEPLAY CANVAS -->
+  <section id="gameScreen" class="screen">
+    <canvas id="gameCanvas"></canvas>
+  </section>
+
+  <!-- GAMEPLAY HUD -->
+  <div id="hud">
+    <div class="hud-top-left">
+      <div class="bar-wrap"><div id="hpFill" class="bar-fill" style="background:#FB7185;width:100%;"></div><div id="hpText" class="bar-label">100 / 100</div></div>
+      <div class="bar-wrap" style="height:13px;"><div id="shFill" class="bar-fill" style="background:#60A5FA;width:100%;"></div><div id="shText" class="bar-label" style="font-size:10px;">เกราะ 20</div></div>
+      <div class="bar-wrap" style="height:15px;"><div id="manaFill" class="bar-fill" style="background:#38BDF8;width:100%;"></div><div id="manaText" class="bar-label" style="font-size:10px;">มานา 180 / 180</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <span class="pill" style="padding:2px 8px;font-size:11px;">ชีวิต: <span id="hudLives">3</span>/3</span>
+        <span class="pill" style="padding:2px 8px;font-size:11px;"><span id="hudCoins">0</span> เหรียญ</span>
+      </div>
+      <div id="hudBuffBadge" class="pill" style="display:none;background:var(--mint);font-size:11px;padding:2px 8px;"></div>
+      <div id="hudComboBadge" class="pill" style="display:none;background:#FEF08A;color:#2C1A07;font-size:12px;padding:2px 10px;"></div>
+      <div id="hudTeammates" style="display:flex;flex-direction:column;gap:3px;"></div>
+    </div>
+
+    <div class="hud-top-center">
+      <div class="pill" id="hudStagePill" style="font-size:12px;padding:3px 12px;">โลก 1 · ด่าน 1/3</div>
+      <div id="bossBarWrap">
+        <div class="bar-wrap" style="height:20px;border-color:#FFF9F2;">
+          <div id="bossFill" class="bar-fill" style="background:#E84A5F;width:100%;"></div>
+          <div id="bossText" class="bar-label">แม่ทัพหนูซามูไร</div>
+        </div>
+      </div>
+      <!-- Non-Pausing Compact Combat Math Panel -->
+      <div id="combatMathBar">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <span id="combatMathTag" class="badge">คณิตต่อสู้ ม.ปลาย · เรียลไทม์</span>
+          <span style="font-size:10px;font-weight:800;opacity:0.75;">โจมตี +30% / เร็ว +25%</span>
+        </div>
+        <div id="combatMathQ" class="math-q-compact"></div>
+        <div id="combatMathOpts" class="math-opts-compact"></div>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <div style="display:flex;gap:4px;">
+        <button id="btnHudFull" class="btn btn-cream btn-sm" style="padding:4px 8px;font-size:12px;" title="เต็มจอ">⛶</button>
+        <button id="btnHudMute" class="btn btn-cream btn-sm" style="padding:4px 8px;font-size:11.5px;" title="เปิด/ปิดเสียง">เสียง</button>
+        <button id="btnPauseRun" class="btn btn-cream btn-sm" style="padding:4px 8px;font-size:11.5px;">พัก</button>
+      </div>
+      <canvas id="minimap" width="96" height="76"></canvas>
+    </div>
+
+    <div id="joyZone"><div id="joyKnob"></div></div>
+
+    <div class="hud-bottom-right">
+      <div id="actionPromptPill" class="action-prompt-pill"></div>
+      <div class="action-row" style="align-items:flex-end;">
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;">
+          <button id="btnSwitchWeapon" class="round-btn weapon-btn" title="สลับอาวุธ (Q)">
+            <img id="hudWeaponImg" alt="Weapon" style="width:28px;height:28px;" />
+            <span id="hudWeaponLabel" style="font-size:8.5px;max-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">กรงเล็บ</span>
+          </button>
+          <button id="btnActiveSkill" class="round-btn skill-btn" title="สกิลกดใช้ (Space)">
+            <img id="hudSkillImg" alt="Skill" style="width:28px;height:28px;" />
+            <span style="font-size:9px;">สกิล</span>
+            <div id="hudSkillCd" class="cd-mask">0</div>
+          </button>
+        </div>
+        <button id="btnAction" class="round-btn action-btn" title="โจมตี / โต้ตอบ (J / E / คลิกซ้าย)">
+          <img id="actionBtnImg" alt="Action" style="width:42px;height:42px;" />
+          <span id="actionBtnLabel" style="font-size:12px;font-weight:900;">โจมตี</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PORTAL / STAGE / WORLD MATH MODAL -->
+  <div id="portalMathModal" class="modal-backdrop">
+    <div class="card" style="text-align:center;">
+      <span id="portalMathBadge" class="badge" style="background:var(--lavender);">คณิตรางวัลจบด่าน</span>
+      <h3 id="portalMathTitle" style="margin:8px 0 6px;">ตอบถูกเพื่อปลดล็อกเลือก 3 สกิล!</h3>
+      <p id="portalMathQ" style="font-size:15px;font-weight:800;background:rgba(255,183,206,0.12);padding:13px;border:1.5px solid rgba(255,183,206,0.38);color:#FFF7F2;border-radius:14px;"></p>
+      <div id="portalMathOpts" class="grid-2"></div>
+    </div>
+  </div>
+
+  <!-- WRONG ANSWER EXPLANATION MODAL (3s auto-continue + tap/click to skip) -->
+  <div id="mathExplainModal" class="modal-backdrop">
+    <div class="card" style="text-align:center;max-width:440px;">
+      <span class="badge" style="background:#FDA4AF;color:#3B0F1A;">ตอบผิด — มาดูวิธีคิดกัน!</span>
+      <h3 id="explainAnswerTitle" style="margin:8px 0 4px;color:#FFE08A;">เฉลย: ...</h3>
+      <div id="explainPenNote" style="font-size:11.5px;opacity:0.78;margin-bottom:6px;"></div>
+      <div id="explainBody" class="explain-box"></div>
+      <div class="explain-timer-track"><div id="explainTimerFill" class="explain-timer-fill"></div></div>
+      <button id="btnExplainSkip" class="btn btn-mint" style="width:100%;">ข้าม / ไปต่อเลย (3 วิ)</button>
+    </div>
+  </div>
+
+  <!-- 3-CARD SKILL SELECTION MODAL -->
+  <div id="skillModal" class="modal-backdrop">
+    <div class="card" style="text-align:center;max-width:600px;">
+      <span id="skillModalBadge" class="badge" style="background:var(--mint);">เลือกสกิล 1 อย่าง</span>
+      <h3 id="skillModalTitle" style="margin:8px 0 12px;">เลือกสกิลรางวัลของคุณ</h3>
+      <div id="skillCards"></div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="pauseModal" class="modal-backdrop">
+    <div class="card" style="text-align:center;max-width:340px;">
+      <h2 style="margin:0 0 12px;">พักเกมชั่วคราว</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button id="btnResumeRun" class="btn btn-mint">เล่นต่อ</button>
+        <button id="btnEndRunNow" class="btn btn-red">จบรอบและเก็บเหรียญถาวร</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RUN SUMMARY MODAL -->
+  <div id="summaryModal" class="modal-backdrop">
+    <div class="card" style="text-align:center;max-width:420px;">
+      <h2 id="summaryTitle" style="margin:0 0 8px;">สรุปผลการผจญภัย</h2>
+      <div id="summaryStats" style="background:rgba(214,194,255,0.12);border:1.5px solid rgba(214,194,255,0.32);border-radius:14px;padding:13px;margin-bottom:12px;text-align:left;font-size:13.5px;line-height:1.75;font-weight:700;color:#FFF7F2;"></div>
+      <button id="btnSummaryHome" class="btn" style="width:100%;">กลับหน้าเมนูหลัก</button>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SPOTLIGHT COACHMARK & PLAYABLE TUTORIAL SKIP BUTTON -->
+  <button id="btnSkipTutStage">โหมดสอนเล่น · กดข้าม ✕</button>
+  <div id="coachLayer">
+    <div id="coachSpotlight"></div>
+    <div id="coachTip">
+      <div class="coach-top">
+        <span id="coachStepTag" class="badge" style="background:var(--pink);color:#241330;">แนะนำ · 1/5</span>
+        <button id="btnCoachSkip" class="btn btn-cream btn-sm" style="padding:3px 9px;font-size:11px;">ข้าม ✕</button>
+      </div>
+      <div id="coachMsg" class="coach-msg"></div>
+      <div class="coach-actions">
+        <span id="coachHint" style="font-size:11px;color:#B8F2D6;font-weight:700;"></span>
+        <button id="btnCoachNext" class="btn btn-mint btn-sm" style="padding:5px 12px;font-size:12px;">ถัดไป ›</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- CINEMATIC TRANSITION OVERLAY (Fade-to-Black + Chapter Title Card + Letterbox Bars) -->
+  <div id="cineTransition" aria-hidden="true">
+    <div class="cine-curtain"></div>
+    <div class="cine-bar cine-bar-top"></div>
+    <div class="cine-bar cine-bar-bottom"></div>
+    <div class="cine-card">
+      <div id="cineKicker" class="cine-kicker">WORLD 1 · STAGE 1/3</div>
+      <div class="cine-rule"></div>
+      <h2 id="cineChapterTitle" class="cine-chapter-title">วิหารหินสนธยาพาสเทล</h2>
+      <div id="cineChapterSub" class="cine-chapter-sub">เหมียวนักรบออกเดินทาง</div>
+    </div>
+    <div class="cine-skip-hint">แตะหรือกด Space เพื่อข้าม</div>
+  </div>
+
+  <!-- MODULAR GAME SCRIPTS (Inlined automatically for single-file Canvas build) -->
+  <script src="src/assetsBundle.js"></script>
+  <script src="src/spritesheetsBundle.js"></script>
+  <script src="src/mathDatabase.js"></script>
+  <script src="src/dataCatalog.js"></script>
+  <script src="src/dungeonGenerator.js"></script>
+  <script src="src/musicBundle.js"></script>
+  <script src="src/audioSystem.js"></script>
+  <script src="src/multiplayerClient.js"></script>
+  <script src="src/gameEngine.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      const { CHARACTERS, COSMETICS, WEAPONS, BOSSES, WORLDS, RARITY_COLORS, ROOM_TYPE_LABELS } = window.MeowData;
+      const assets = window.MEOW_ASSETS || {};
+      const canvas = document.getElementById('gameCanvas');
+      const minimap = document.getElementById('minimap');
+      const mctx = minimap.getContext('2d');
+
+      let currentSkillIsMajor = false;
+      let charTab = 'cats';
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('hud').classList.toggle('active', id === 'gameScreen');
+        if (id === 'menuScreen') refreshMenu();
+        if (id === 'charsScreen') refreshChars();
+        if (id === 'collectionScreen') refreshCollection();
+        if (id === 'lobbyScreen') {
+          const inp = document.getElementById('lobbyNameInput');
+          if (inp) inp.value = engine.save.playerName || '';
+        }
+        if (id === 'settingsScreen') refreshSettings();
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        canvas._dpr = dpr;
+        canvas._cssW = window.innerWidth;
+        canvas._cssH = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // === CINEMATIC TRANSITION CONTROLLER ===
+      const cineEl = document.getElementById('cineTransition');
+      const cineKicker = document.getElementById('cineKicker');
+      const cineChapterTitle = document.getElementById('cineChapterTitle');
+      const cineChapterSub = document.getElementById('cineChapterSub');
+      let cineTransitioning = false;
+      let cineTimers = [];
+      let cineSkipFn = null;
+
+      function clearCineTimers() {
+        cineTimers.forEach(id => clearTimeout(id));
+        cineTimers = [];
+      }
+      function scheduleCine(fn, ms) {
+        const id = setTimeout(fn, ms);
+        cineTimers.push(id);
+        return id;
+      }
+      function handleCineSkip() {
+        if (cineSkipFn) {
+          const fn = cineSkipFn;
+          cineSkipFn = null;
+          fn();
+        }
+      }
+      cineEl.addEventListener('pointerdown', handleCineSkip);
+      window.addEventListener('keydown', e => {
+        if (cineSkipFn && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
+          e.preventDefault();
+          handleCineSkip();
+        }
+      });
+
+      function playCinematicStart(isCoop, syncedDungeon = null, isHostBroadcast = false) {
+        if (cineTransitioning) return;
+        cineTransitioning = true;
+        clearCineTimers();
+        cineSkipFn = null;
+
+        const ch = CHARACTERS.find(c => c.id === engine.save.selectedChar) || CHARACTERS[0];
+        const wInfo = (WORLDS && WORLDS[0]) || { name: 'วิหารหินสนธยาพาสเทล' };
+        cineKicker.textContent = isCoop ? 'CO-OP EXPEDITION · WORLD 1 · STAGE 1/3' : 'WORLD 1 · STAGE 1/3';
+        cineChapterTitle.textContent = wInfo.name;
+        cineChapterSub.textContent = `${ch.name} · ออกสู่ดันเจี้ยน`;
+
+        // 1. Depart Menu + Resonant Start SFX + Fade out Menu BGM
+        engine.audio.unlock();
+        engine.audio.play('game_start');
+        engine.audio.fadeOutBgm(680);
+
+        const menuEl = document.getElementById('menuScreen');
+        if (menuEl.classList.contains('active')) menuEl.classList.add('is-departing');
+
+        cineEl.className = 'active blocking';
+        void cineEl.offsetWidth; // force reflow so CSS transitions animate cleanly
+        cineEl.classList.add('curtain-dark', 'bars-in');
+
+        const beginReveal = () => {
+          clearCineTimers();
+          cineSkipFn = null;
+          cineEl.classList.remove('card-show', 'skip-ready');
+
+          scheduleCine(() => {
+            // Unpause engine, start camera pull-out zoom + arrival sparkles, fade in Dungeon BGM
+            engine.paused = false;
+            engine.lastTime = performance.now();
+            engine.triggerCinematicReveal(1.45);
+            engine.audio.play('stage_reveal');
+            engine.audio.fadeInBgm('dungeon', 1100);
+
+            // Lift black curtain while letterbox bars stay briefly for cinema framing
+            cineEl.classList.remove('curtain-dark', 'blocking');
+            cineEl.classList.add('curtain-reveal');
+
+            // Retract letterbox bars & fade HUD in smoothly
+            scheduleCine(() => {
+              cineEl.classList.remove('bars-in');
+              document.getElementById('hud').classList.remove('cine-hidden');
+            }, 520);
+
+            // Clean up overlay after bars glide out
+            scheduleCine(() => {
+              cineEl.className = '';
+              cineTransitioning = false;
+            }, 1450);
+          }, 300);
+        };
+
+        // 2. Once screen is completely black, initialize game silently behind curtain & show Chapter Card
+        scheduleCine(() => {
+          menuEl.classList.remove('is-departing');
+          showScreen('gameScreen');
+          document.getElementById('hud').classList.add('cine-hidden');
+          engine.startRun(isCoop, syncedDungeon, { deferBgm: true, skipBanner: true, startPaused: true });
+          if (isHostBroadcast) {
+            engine.mp.broadcastStartRun({ world: 1, stage: 1, dungeon: engine.dungeon });
+          }
+
+          // Reveal Chapter Title Card on the black screen
+          cineEl.classList.add('card-show');
+
+          // Allow skip after a brief beat so repeat players never feel stuck
+          scheduleCine(() => {
+            cineEl.classList.add('skip-ready');
+            cineSkipFn = beginReveal;
+          }, 380);
+
+          // Auto-advance to dungeon reveal
+          scheduleCine(beginReveal, 1380);
+        }, 720);
+      }
+
+      function playStageTransitionBanner(title, sub, world, stage) {
+        if (cineTransitioning) return;
+        cineTransitioning = true;
+        clearCineTimers();
+        cineSkipFn = null;
+
+        cineKicker.textContent = `WORLD ${world || 1} · STAGE ${stage || 1}/3`;
+        cineChapterTitle.textContent = sub || title;
+        cineChapterSub.textContent = title;
+
+        cineEl.className = 'active curtain-fast';
+        void cineEl.offsetWidth;
+        cineEl.classList.add('curtain-dark', 'bars-in', 'card-show');
+        engine.audio.play('stage_reveal');
+
+        scheduleCine(() => {
+          cineEl.classList.remove('card-show');
+          engine.triggerCinematicReveal(1.1);
+          cineEl.classList.remove('curtain-dark');
+          cineEl.classList.add('curtain-reveal');
+          scheduleCine(() => cineEl.classList.remove('bars-in'), 360);
+          scheduleCine(() => {
+            cineEl.className = '';
+            cineTransitioning = false;
+          }, 1150);
+        }, 850);
+      }
+
+      function playCinematicReturnToMenu() {
+        if (cineTransitioning) return;
+        cineTransitioning = true;
+        clearCineTimers();
+        cineSkipFn = null;
+
+        engine.audio.fadeOutBgm(360);
+        cineEl.className = 'active blocking curtain-fast';
+        void cineEl.offsetWidth;
+        cineEl.classList.add('curtain-dark');
+
+        scheduleCine(() => {
+          document.getElementById('summaryModal').classList.remove('active');
+          document.getElementById('hud').classList.remove('cine-hidden');
+          showScreen('menuScreen');
+          engine.audio.fadeInBgm('menu', 850);
+          cineEl.classList.remove('curtain-dark', 'blocking');
+          cineEl.classList.add('curtain-reveal');
+          scheduleCine(() => {
+            cineEl.className = '';
+            cineTransitioning = false;
+          }, 760);
+        }, 420);
+      }
+
+      const engine = new window.MeowGameEngine(canvas, {
+        onToast: showToast,
+        onStageBanner: (title, sub, world, stage) => playStageTransitionBanner(title, sub, world, stage),
+        onCoopStart: (syncedDungeon) => playCinematicStart(true, syncedDungeon, false),
+        onLobbyUpdate: renderLobby,
+        onHudUpdate: renderHud,
+        onShowCombatMath: showCombatMath,
+        onClearCombatMath: () => document.getElementById('combatMathBar').classList.remove('show'),
+        onCombatMathResult: (ok, ans) => {
+          document.getElementById('combatMathBar').classList.remove('show');
+          showToast(ok ? 'ตอบถูก! ทั้งทีมโจมตี +30% และเร็ว +25%' : `ตอบผิด (เฉลย: ${ans}) · หักมานา/เลือด และติดสโลว์`);
+        },
+        onShowPortalMath: showPortalMath,
+        onShowPortalMathExplain: showPortalMathExplain,
+        onShowSkillSelection: showSkillModal,
+        onRunSummary: showSummary,
+        onTutorialStep: handleTutorialStageStep,
+        onTutorialComplete: handleTutorialStageComplete
+      });
+
+      if (assets.menu_cinematic_bg) {
+        document.getElementById('menuBgArt').style.backgroundImage = `url("${assets.menu_cinematic_bg}")`;
+      }
+      // Subtle atmospheric floating dust motes & pastel sparkles on Main Menu
+      const dustCv = document.getElementById('menuDustCanvas');
+      const dctx = dustCv.getContext('2d');
+      const motes = Array.from({ length: 42 }, () => ({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.35) * 0.00018, vy: -0.00012 - Math.random() * 0.00024,
+        r: 1.2 + Math.random() * 2.4, a: 0.25 + Math.random() * 0.55,
+        phase: Math.random() * 6.28
+      }));
+      function animMenuDust(t) {
+        if (document.getElementById('menuScreen').classList.contains('active')) {
+          if (dustCv.width !== window.innerWidth || dustCv.height !== window.innerHeight) {
+            dustCv.width = window.innerWidth; dustCv.height = window.innerHeight;
+          }
+          dctx.clearRect(0, 0, dustCv.width, dustCv.height);
+          for (const m of motes) {
+            m.x = (m.x + m.vx + 1) % 1;
+            m.y = (m.y + m.vy + 1) % 1;
+            const tw = 0.5 + 0.5 * Math.sin(t * 0.002 + m.phase);
+            dctx.fillStyle = `rgba(255, 236, 214, ${m.a * tw})`;
+            dctx.beginPath();
+            dctx.arc(m.x * dustCv.width, m.y * dustCv.height, m.r, 0, Math.PI * 2);
+            dctx.fill();
+          }
+        }
+        requestAnimationFrame(animMenuDust);
+      }
+      requestAnimationFrame(animMenuDust);
+      document.getElementById('hudSkillImg').src = assets.skill_yarn_storm || '';
+
+      function refreshMenu() {
+        const s = engine.save;
+        const ch = CHARACTERS.find(c => c.id === s.selectedChar) || CHARACTERS[0];
+        document.getElementById('menuPermCoins').textContent = s.permanentCoins;
+        const mName = document.getElementById('menuPlayerName');
+        if (mName) mName.textContent = s.playerName || 'เหมียวนักรบ';
+        document.getElementById('menuBestWorld').textContent = s.bestWorld;
+        document.getElementById('menuCatSprite').src = assets[engine.getCharSprite(ch.id, s.selectedVariant)] || '';
+        const avBox = document.getElementById('menuAvatarBox');
+        avBox.querySelectorAll('.mini-sticker').forEach(el => el.remove());
+        const stickers = Array.isArray(s.equippedStickers) ? s.equippedStickers : [];
+        const ratio = 38 / 78;
+        stickers.forEach(st => {
+          const cObj = COSMETICS.find(c => c.id === st.cosId);
+          if (!cObj || !cObj.sprite || !assets[cObj.sprite]) return;
+          const baseSz = cObj.slot === 'face' ? 30 : cObj.slot === 'body' ? 40 : 38;
+          const pxSz = baseSz * (st.scale || 1) * ratio;
+          const img = document.createElement('img');
+          img.className = 'mini-sticker';
+          img.src = assets[cObj.sprite];
+          img.alt = '';
+          img.style.width = pxSz + 'px';
+          img.style.height = pxSz + 'px';
+          img.style.zIndex = String(20 + (st.zIndex ?? 1));
+          img.style.transform = `translate(calc(-50% + ${(st.x || 0) * ratio}px), calc(-50% + ${(st.y || 0) * ratio}px)) rotate(${st.rot || 0}deg)`;
+          avBox.appendChild(img);
+        });
+        document.getElementById('menuCatName').textContent = ch.name;
+        document.getElementById('menuCatSkill').textContent = `สกิล: ${ch.activeSkill.name}`;
+        document.getElementById('menuCatStats').textContent = `เลือด ${ch.stats.maxHp} · มานา ${ch.stats.maxMana || 180} · ป้องกัน ${ch.stats.defense}`;
+        const dots = document.getElementById('menuColorDots');
+        dots.innerHTML = '';
+        if (ch.id === 'starter_cat' && ch.variants) {
+          ch.variants.forEach(v => {
+            const d = document.createElement('button');
+            d.className = 'color-dot' + (s.selectedVariant === v.id ? ' active' : '');
+            d.style.background = v.color;
+            d.title = v.label;
+            d.addEventListener('click', () => { s.selectedVariant = v.id; engine.persistSave(); refreshMenu(); });
+            dots.appendChild(d);
+          });
+        }
+        document.getElementById('btnMenuMute').textContent = engine.audio.muted ? 'เสียง: ปิด' : 'เสียง: เปิด';
+      }
+
+      function refreshChars() {
+        const s = engine.save;
+        document.getElementById('charsPermCoins').textContent = s.permanentCoins;
+        const vBar = document.getElementById('variantBar');
+        const grid = document.getElementById('charsGrid');
+        grid.innerHTML = '';
+        vBar.innerHTML = '';
+
+        const tCats = document.getElementById('tabCats');
+        const tShopCos = document.getElementById('tabShopCos');
+        const tCos = document.getElementById('tabCosmetics');
+        if (tCats) tCats.className = 'btn btn-sm ' + (charTab === 'cats' ? '' : 'btn-cream');
+        if (tShopCos) tShopCos.className = 'btn btn-sm ' + (charTab === 'shop_cos' ? 'btn-mint' : 'btn-cream');
+        if (tCos) tCos.className = 'btn btn-sm ' + (charTab === 'cosmetics' ? 'btn-lav' : 'btn-cream');
+
+        if (charTab === 'cats') {
+          document.getElementById('dressStudio').classList.remove('show'); document.getElementById('charsScreen').classList.remove('studio-open');
+          const starter = CHARACTERS[0];
+          if (s.selectedChar === 'starter_cat') {
+            vBar.innerHTML = '<span style="font-size:12px;font-weight:800;">สีแมวเริ่มต้น:</span>';
+            starter.variants.forEach(v => {
+              const b = document.createElement('button');
+              b.className = 'btn btn-sm ' + (s.selectedVariant === v.id ? '' : 'btn-cream');
+              b.textContent = v.label;
+              b.addEventListener('click', () => {
+                s.selectedVariant = v.id; engine.persistSave(); refreshChars();
+              });
+              vBar.appendChild(b);
+            });
+          }
+          CHARACTERS.forEach(ch => {
+            const owned = s.unlockedChars.includes(ch.id);
+            const sel = s.selectedChar === ch.id;
+            const tile = document.createElement('div');
+            tile.className = 'item-tile' + (sel ? ' selected' : '');
+            const sprKey = ch.id === 'starter_cat' ? engine.getCharSprite(ch.id, s.selectedVariant) : ch.sprite;
+            tile.innerHTML = `
+              <img src="${assets[sprKey] || ''}" alt="${ch.name}" />
+              <div style="font-weight:900;font-size:13px;">${ch.name}</div>
+              <div style="font-size:10.5px;opacity:0.8;">${ch.activeSkill.name}</div>
+              <button class="btn btn-sm ${owned ? (sel ? 'btn-mint' : 'btn-cream') : 'btn-lav'}" style="width:100%;">
+                ${owned ? (sel ? 'เลือกอยู่' : 'เลือกใช้') : `ปลดล็อก ${ch.cost} เหรียญ`}
+              </button>`;
+            tile.querySelector('button').addEventListener('click', () => {
+              if (owned) { s.selectedChar = ch.id; engine.persistSave(); refreshChars(); }
+              else if (engine.unlockCharacter(ch.id)) { showToast(`ปลดล็อก ${ch.name} สำเร็จ!`); refreshChars(); }
+              else showToast(`ต้องใช้ ${ch.cost} เหรียญถาวร!`);
+            });
+            grid.appendChild(tile);
+          });
+        } else if (charTab === 'shop_cos') {
+          document.getElementById('dressStudio').classList.remove('show'); document.getElementById('charsScreen').classList.remove('studio-open');
+          COSMETICS.filter(c => c.id !== 'none').forEach(cos => {
+            const owned = s.unlockedCosmetics.includes(cos.id);
+            const tile = document.createElement('div');
+            tile.className = 'item-tile' + (owned ? ' selected' : '');
+            tile.innerHTML = `
+              <img src="${assets[cos.sprite] || ''}" alt="${cos.name}" />
+              <div style="font-weight:900;font-size:12.5px;">${cos.name}</div>
+              <div style="font-size:10px;opacity:0.78;">${owned ? 'ปลดล็อกแล้ว · แต่งตัวได้เลย' : 'ของตกแต่งสวยงามเท่านั้น'}</div>
+              <button class="btn btn-sm ${owned ? 'btn-mint' : 'btn-lav'}" style="width:100%;">
+                ${owned ? 'ไปแปะแต่งตัว →' : `ซื้อ ${cos.cost} เหรียญ`}
+              </button>`;
+            tile.querySelector('button').addEventListener('click', () => {
+              if (owned) {
+                charTab = 'cosmetics';
+                addStickerToCat(cos.id);
+              } else if (engine.unlockCosmetic(cos.id)) {
+                showToast(`ซื้อ ${cos.name} สำเร็จ! ไปแปะแต่งตัวได้เลย`);
+                refreshChars();
+              } else {
+                showToast(`ต้องใช้ ${cos.cost} เหรียญถาวร!`);
+              }
+            });
+            grid.appendChild(tile);
+          });
+        } else {
+          document.getElementById('dressStudio').classList.add('show'); document.getElementById('charsScreen').classList.add('studio-open');
+          renderDressStudio();
+          const stickers = Array.isArray(s.equippedStickers) ? s.equippedStickers : [];
+          COSMETICS.filter(c => c.id !== 'none').forEach(cos => {
+            const owned = s.unlockedCosmetics.includes(cos.id);
+            const equippedCount = stickers.filter(st => st.cosId === cos.id).length;
+            const tile = document.createElement('div');
+            tile.className = 'item-tile' + (equippedCount > 0 ? ' selected' : '');
+            tile.innerHTML = `
+              <img src="${assets[cos.sprite] || ''}" alt="${cos.name}" />
+              <div style="font-weight:900;font-size:12.5px;">${cos.name}</div>
+              <div style="font-size:10px;opacity:0.78;">${equippedCount > 0 ? `แปะอยู่ ${equippedCount} ชิ้น` : 'ลากวาง + ปรับ Z-Index ได้'}</div>
+              <button class="btn btn-sm ${owned ? (equippedCount > 0 ? 'btn-mint' : 'btn-cream') : 'btn-lav'}" style="width:100%;">
+                ${owned ? (equippedCount > 0 ? '+ แปะเพิ่ม' : 'แปะลงตัวแมว') : `ซื้อ ${cos.cost} เหรียญ`}
+              </button>`;
+            tile.querySelector('button').addEventListener('click', () => {
+              if (owned) {
+                addStickerToCat(cos.id);
+              } else if (engine.unlockCosmetic(cos.id)) {
+                addStickerToCat(cos.id);
+                showToast(`ซื้อและแปะ ${cos.name} แล้ว! ลากจัดตำแหน่งได้เลย`);
+              } else {
+                showToast(`ต้องใช้ ${cos.cost} เหรียญถาวร!`);
+              }
+            });
+            grid.appendChild(tile);
+          });
+        }
+      }
+
+      // === STICKER DRESS-UP STUDIO LOGIC ===
+      const STUDIO_SCALE = 2.0; // 1 game px = 2 studio px (cat 78px -> 156px)
+      let selectedStickerUid = null;
+
+      function getStickers() {
+        if (!Array.isArray(engine.save.equippedStickers)) engine.save.equippedStickers = [];
+        return engine.save.equippedStickers;
+      }
+
+      function addStickerToCat(cosId) {
+        const list = getStickers();
+        if (list.length >= 8) {
+          showToast('แปะสติ๊กเกอร์ได้สูงสุด 8 ชิ้นพร้อมกัน!');
+          return;
+        }
+        const cos = COSMETICS.find(c => c.id === cosId);
+        if (!cos || !cos.sprite) return;
+        const jitterX = (list.length % 3 - 1) * 4;
+        const maxFrontZ = list.reduce((m, st) => Math.max(m, st.zIndex || 0), 0);
+        const st = {
+          uid: 'st_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+          cosId: cos.id,
+          x: (cos.slot === 'back' ? -10 : 0) + jitterX,
+          y: cos.oy || -26,
+          scale: 1.0,
+          rot: 0,
+          zIndex: cos.slot === 'back' ? -1 : Math.min(10, maxFrontZ + 1)
+        };
+        list.push(st);
+        selectedStickerUid = st.uid;
+        engine.persistSave();
+        engine.audio.play('click');
+        refreshChars();
+      }
+
+      function renderDressStudio() {
+        const s = engine.save;
+        const ch = CHARACTERS.find(c => c.id === s.selectedChar) || CHARACTERS[0];
+        document.getElementById('dressCatBase').src = assets[engine.getCharSprite(ch.id, s.selectedVariant)] || '';
+
+        const stage = document.getElementById('dressStage');
+        stage.querySelectorAll('.dress-sticker').forEach(el => el.remove());
+
+        const list = getStickers();
+        if (selectedStickerUid && !list.some(st => st.uid === selectedStickerUid)) {
+          selectedStickerUid = list.length ? list[list.length - 1].uid : null;
+        }
+        if (!selectedStickerUid && list.length) {
+          selectedStickerUid = list[list.length - 1].uid;
+        }
+
+        list.forEach(st => {
+          const cObj = COSMETICS.find(c => c.id === st.cosId);
+          if (!cObj || !cObj.sprite || !assets[cObj.sprite]) return;
+          const baseSz = cObj.slot === 'face' ? 30 : cObj.slot === 'body' ? 40 : 38;
+          const pxSz = baseSz * (st.scale || 1) * STUDIO_SCALE;
+
+          const el = document.createElement('div');
+          el.className = 'dress-sticker' + (st.uid === selectedStickerUid ? ' selected' : '');
+          el.dataset.uid = st.uid;
+          el.style.width = pxSz + 'px';
+          el.style.height = pxSz + 'px';
+          el.style.zIndex = String(20 + (st.zIndex ?? 1));
+          el.style.transform = `translate(calc(-50% + ${(st.x || 0) * STUDIO_SCALE}px), calc(-50% + ${(st.y || 0) * STUDIO_SCALE}px)) rotate(${st.rot || 0}deg)`;
+          el.innerHTML = `<img src="${assets[cObj.sprite]}" alt="${cObj.name}" />`;
+
+          // Smooth pointer drag & drop (mouse + touch)
+          let dragging = false, startClientX = 0, startClientY = 0, origX = 0, origY = 0;
+          el.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (selectedStickerUid !== st.uid) {
+              selectedStickerUid = st.uid;
+              stage.querySelectorAll('.dress-sticker').forEach(n => n.classList.toggle('selected', n.dataset.uid === st.uid));
+              syncDressInspector();
+            }
+            dragging = true;
+            startClientX = e.clientX;
+            startClientY = e.clientY;
+            origX = st.x || 0;
+            origY = st.y || 0;
+            el.setPointerCapture(e.pointerId);
+          });
+          el.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            const dx = (e.clientX - startClientX) / STUDIO_SCALE;
+            const dy = (e.clientY - startClientY) / STUDIO_SCALE;
+            st.x = Math.round(Math.max(-44, Math.min(44, origX + dx)));
+            st.y = Math.round(Math.max(-46, Math.min(44, origY + dy)));
+            el.style.transform = `translate(calc(-50% + ${st.x * STUDIO_SCALE}px), calc(-50% + ${st.y * STUDIO_SCALE}px)) rotate(${st.rot || 0}deg)`;
+          });
+          const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            engine.persistSave();
+          };
+          el.addEventListener('pointerup', endDrag);
+          el.addEventListener('pointercancel', endDrag);
+
+          stage.appendChild(el);
+        });
+
+        syncDressInspector();
+      }
+
+      function syncDressInspector() {
+        const list = getStickers();
+        const sel = list.find(st => st.uid === selectedStickerUid);
+        const emptyHint = document.getElementById('dressEmptyHint');
+        const controls = document.getElementById('dressControls');
+        const clearBtn = document.getElementById('btnStClearAll');
+        clearBtn.style.display = list.length > 0 ? 'inline-flex' : 'none';
+        if (!sel) {
+          emptyHint.style.display = 'block';
+          controls.style.display = 'none';
+          return;
+        }
+        emptyHint.style.display = 'none';
+        controls.style.display = 'flex';
+        const cObj = COSMETICS.find(c => c.id === sel.cosId);
+        document.getElementById('stSelName').textContent = cObj ? cObj.name : sel.cosId;
+        const z = sel.zIndex ?? 1;
+        const zBadge = document.getElementById('stZBadge');
+        zBadge.className = 'z-badge ' + (z < 0 ? 'back' : 'front');
+        zBadge.textContent = z < 0 ? `หลังแมว (Z: ${z})` : `หน้าแมว (Z: +${z})`;
+        document.getElementById('stScaleSlider').value = String(sel.scale || 1);
+        document.getElementById('stScaleVal').textContent = Math.round((sel.scale || 1) * 100) + '%';
+        document.getElementById('stRotSlider').value = String(sel.rot || 0);
+        document.getElementById('stRotVal').textContent = `${sel.rot || 0}°`;
+      }
+
+      // Wire Sticker Inspector Controls
+      const modifySelectedSticker = (fn) => {
+        const list = getStickers();
+        const sel = list.find(st => st.uid === selectedStickerUid);
+        if (!sel) return;
+        fn(sel);
+        engine.persistSave();
+        renderDressStudio();
+      };
+      document.getElementById('btnZUp').addEventListener('click', () => modifySelectedSticker(st => {
+        let z = (st.zIndex ?? 1) + 1;
+        if (z === 0) z = 1;
+        st.zIndex = Math.min(10, z);
+        engine.audio.play('click');
+      }));
+      document.getElementById('btnZDown').addEventListener('click', () => modifySelectedSticker(st => {
+        let z = (st.zIndex ?? 1) - 1;
+        if (z === 0) z = -1;
+        st.zIndex = Math.max(-10, z);
+        engine.audio.play('click');
+      }));
+      document.getElementById('btnZFlip').addEventListener('click', () => modifySelectedSticker(st => {
+        st.zIndex = (st.zIndex ?? 1) < 0 ? 1 : -1;
+        engine.audio.play('click');
+      }));
+      document.getElementById('stScaleSlider').addEventListener('input', e => modifySelectedSticker(st => {
+        st.scale = parseFloat(e.target.value) || 1;
+      }));
+      document.getElementById('stRotSlider').addEventListener('input', e => modifySelectedSticker(st => {
+        st.rot = parseInt(e.target.value, 10) || 0;
+      }));
+      document.getElementById('btnStReset').addEventListener('click', () => modifySelectedSticker(st => {
+        const cos = COSMETICS.find(c => c.id === st.cosId);
+        st.x = cos && cos.slot === 'back' ? -10 : 0;
+        st.y = (cos && cos.oy) || -26;
+        st.scale = 1.0;
+        st.rot = 0;
+        st.zIndex = cos && cos.slot === 'back' ? -1 : 1;
+        engine.audio.play('click');
+      }));
+      document.getElementById('btnStRemove').addEventListener('click', () => {
+        const list = getStickers();
+        const idx = list.findIndex(st => st.uid === selectedStickerUid);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          selectedStickerUid = list.length ? list[list.length - 1].uid : null;
+          engine.persistSave();
+          engine.audio.play('click');
+          refreshChars();
+        }
+      });
+      document.getElementById('btnStClearAll').addEventListener('click', () => {
+        engine.save.equippedStickers = [];
+        selectedStickerUid = null;
+        engine.persistSave();
+        engine.audio.play('click');
+        refreshChars();
+      });
+      document.getElementById('btnStDone').addEventListener('click', () => {
+        engine.persistSave();
+        engine.audio.play('clear');
+        showToast('บันทึกการแต่งตัวเรียบร้อยแล้ว!');
+        showScreen('menuScreen');
+      });
+
+      function refreshCollection() {
+        const grid = document.getElementById('collectionGrid');
+        grid.innerHTML = '';
+        Object.values(WEAPONS).forEach(w => {
+          const tile = document.createElement('div');
+          tile.className = 'item-tile';
+          tile.innerHTML = `
+            <img src="${assets[w.sprite] || ''}" alt="${w.name}" />
+            <div style="font-weight:900;font-size:13px;">${w.name}</div>
+            <span class="badge" style="background:${RARITY_COLORS[w.rarity] || '#ddd'};">${w.rarity}</span>
+            <div style="font-size:11px;opacity:0.85;">โจมตี ${w.damage} · ใช้มานา ${w.manaCost || 0} · ${w.desc}</div>`;
+          grid.appendChild(tile);
+        });
+        BOSSES.forEach(b => {
+          const tile = document.createElement('div');
+          tile.className = 'item-tile';
+          tile.innerHTML = `
+            <img src="${assets[b.sprite] || ''}" alt="${b.name}" />
+            <div style="font-weight:900;font-size:13px;">บอส: ${b.name}</div>
+            <span class="badge" style="background:#FDA4AF;">บอสประจำโลก</span>
+            <div style="font-size:11px;opacity:0.85;">${b.title} · เลือดพื้นฐาน ${b.baseHp}</div>`;
+          grid.appendChild(tile);
+        });
+      }
+
+      function refreshShop() {
+        const s = engine.save;
+        document.getElementById('shopPermCoins').textContent = s.permanentCoins;
+        const grid = document.getElementById('shopGrid');
+        grid.innerHTML = '';
+        CHARACTERS.filter(c => c.cost > 0).forEach(ch => {
+          const owned = s.unlockedChars.includes(ch.id);
+          const tile = document.createElement('div');
+          tile.className = 'item-tile';
+          tile.innerHTML = `
+            <img src="${assets[ch.sprite] || ''}" alt="${ch.name}" />
+            <div style="font-weight:900;font-size:13px;">${ch.name}</div>
+            <div style="font-size:11px;opacity:0.8;">${ch.subtitle}</div>
+            <button class="btn btn-sm ${owned ? 'btn-mint' : ''}" style="width:100%;" ${owned ? 'disabled' : ''}>
+              ${owned ? 'มีแล้ว' : `ปลดล็อก ${ch.cost} เหรียญ`}
+            </button>`;
+          if (!owned) {
+            tile.querySelector('button').addEventListener('click', () => {
+              if (engine.unlockCharacter(ch.id)) { showToast(`ปลดล็อก ${ch.name} สำเร็จ!`); refreshShop(); }
+              else showToast(`ต้องใช้ ${ch.cost} เหรียญถาวร!`);
+            });
+          }
+          grid.appendChild(tile);
+        });
+      }
+
+      function refreshSettings() {
+        document.getElementById('playerNameInput').value = engine.save.playerName;
+        document.getElementById('btnToggleMute').textContent = engine.audio.muted ? 'เสียง: ปิด' : 'เสียง: เปิด';
+      }
+
+      function renderLobby(st) {
+        const inRoom = !!st.roomCode;
+        document.getElementById('lobbySetup').style.display = inRoom ? 'none' : 'block';
+        document.getElementById('lobbyRoomView').style.display = inRoom ? 'block' : 'none';
+        if (!inRoom) return;
+        document.getElementById('lobbyCodeDisplay').textContent = st.roomCode;
+        document.getElementById('btnStartCoop').style.display = st.isHost ? 'inline-flex' : 'none';
+        const slots = document.getElementById('lobbySlots');
+        slots.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const pl = st.players[i];
+          const div = document.createElement('div');
+          div.className = 'item-tile';
+          if (pl) {
+            const spr = engine.getCharSprite(pl.charId, pl.variantId);
+            div.innerHTML = `
+              <img src="${assets[spr] || ''}" alt="${pl.name}" />
+              <div style="font-weight:900;font-size:13px;">${pl.name} ${pl.isHost ? '(หัวหน้าห้อง)' : ''}</div>
+              <span class="badge" style="background:${pl.ready ? '#B8F2D6' : '#FFD6E5'};">${pl.ready ? 'พร้อม' : 'รออยู่'}</span>`;
+          } else {
+            div.innerHTML = '<div style="height:82px;display:flex;align-items:center;opacity:0.45;font-weight:800;">ช่องว่าง</div>';
+          }
+          slots.appendChild(div);
+        }
+      }
+
+      function renderHud(h) {
+        document.getElementById('hpFill').style.width = `${Math.max(0, (h.hp / h.maxHp) * 100)}%`;
+        document.getElementById('hpText').textContent = `${Math.ceil(h.hp)} / ${h.maxHp}`;
+        document.getElementById('shFill').style.width = `${Math.max(0, (h.shield / Math.max(1, h.maxShield)) * 100)}%`;
+        document.getElementById('shText').textContent = `เกราะ ${Math.ceil(h.shield)}`;
+        document.getElementById('manaFill').style.width = `${Math.max(0, (h.mana / Math.max(1, h.maxMana)) * 100)}%`;
+        document.getElementById('manaText').textContent = `มานา ${Math.floor(h.mana)} / ${h.maxMana}`;
+        document.getElementById('hudLives').textContent = h.lives;
+        document.getElementById('hudCoins').textContent = h.coins;
+        const waveTag = (h.roomLocked && h.totalWaves > 1 && h.currentWave > 0) ? ` · ระลอก ${h.currentWave}/${h.totalWaves}` : '';
+        document.getElementById('hudStagePill').textContent = `โลก ${h.world} · ด่าน ${h.stage}/3 · ${ROOM_TYPE_LABELS[h.roomType] || h.roomType}${waveTag}`;
+
+        const buff = document.getElementById('hudBuffBadge');
+        if (h.buffTimer > 0) {
+          buff.style.display = 'inline-flex'; buff.style.background = '#B8F2D6'; buff.style.color = '#142B22';
+          buff.textContent = `บัฟคณิต ${h.buffTimer.toFixed(0)} วิ`;
+        } else if (h.penaltyTimer > 0) {
+          buff.style.display = 'inline-flex'; buff.style.background = '#FDA4AF'; buff.style.color = '#3B0F1A';
+          buff.textContent = `ติดสโลว์ ${h.penaltyTimer.toFixed(0)} วิ`;
+        } else {
+          buff.style.display = 'none';
+        }
+
+        const comboEl = document.getElementById('hudComboBadge');
+        if (h.comboCount >= 2) {
+          comboEl.style.display = 'inline-flex';
+          comboEl.textContent = `คอมโบ x${h.comboCount}!`;
+        } else { comboEl.style.display = 'none'; }
+        const bossWrap = document.getElementById('bossBarWrap');
+        if (h.boss) {
+          bossWrap.classList.add('show');
+          document.getElementById('bossFill').style.width = `${Math.max(0, (h.boss.hp / h.boss.maxHp) * 100)}%`;
+          document.getElementById('bossText').textContent = `${h.boss.name} ${h.boss.enraged ? '(คลั่ง)' : ''} · ${Math.ceil(h.boss.hp)}/${h.boss.maxHp}`;
+        } else {
+          bossWrap.classList.remove('show');
+        }
+
+        if (h.weapon) {
+          const wImgEl = document.getElementById('hudWeaponImg');
+          if (wImgEl.dataset.key !== h.weapon.sprite) { wImgEl.dataset.key = h.weapon.sprite; wImgEl.src = assets[h.weapon.sprite] || ''; }
+          document.getElementById('hudWeaponLabel').textContent = `${h.weapon.manaCost || 0} มานา`;
+          document.getElementById('btnSwitchWeapon').style.borderColor = RARITY_COLORS[h.weapon.rarity] || '#4A3347';
+        }
+
+        const cdMask = document.getElementById('hudSkillCd');
+        if (h.skillCd > 0.05) {
+          cdMask.style.display = 'flex'; cdMask.textContent = h.skillCd.toFixed(1);
+        } else {
+          cdMask.style.display = 'none';
+        }
+
+        const actBtn = document.getElementById('btnAction');
+        const actLbl = document.getElementById('actionBtnLabel');
+        const actImg = document.getElementById('actionBtnImg');
+        const promptPill = document.getElementById('actionPromptPill');
+        if (h.nearbyInteract) {
+          actBtn.classList.add('mode-interact');
+          actLbl.textContent = h.nearbyInteract.shortLabel;
+          const nextKey = h.nearbyInteract.kind === 'portal' ? 'struct_portal_dungeon'
+            : h.nearbyInteract.kind === 'chest' ? 'obj_chest_closed'
+            : h.nearbyInteract.kind === 'rest_statue' ? 'obj_checkpoint_statue' : 'item_gold_coin';
+          if (actImg.dataset.key !== nextKey) { actImg.dataset.key = nextKey; actImg.src = assets[nextKey] || ''; }
+          promptPill.textContent = h.promptText;
+          promptPill.classList.add('show');
+        } else {
+          actBtn.classList.remove('mode-interact');
+          actLbl.textContent = h.hasTarget ? 'ยิงเลย!' : 'โจมตี';
+          if (h.weapon && actImg.dataset.key !== h.weapon.sprite) { actImg.dataset.key = h.weapon.sprite; actImg.src = assets[h.weapon.sprite] || ''; }
+          promptPill.classList.remove('show');
+        }
+
+        // Teammate HP badges
+        const tmEl = document.getElementById('hudTeammates');
+        if (h.teammates && h.teammates.length) {
+          tmEl.innerHTML = h.teammates.map(t => `<span class="pill" style="font-size:10px;padding:2px 7px;">${t.name}: เลือด ${Math.ceil(t.hp)} (${t.lives} ชีวิต)</span>`).join('');
+        } else tmEl.innerHTML = '';
+
+        // Draw Minimap
+        mctx.clearRect(0, 0, minimap.width, minimap.height);
+        const rooms = Object.values(h.dungeon.rooms);
+        const cur = h.dungeon.rooms[h.currentRoomKey];
+        const cx = minimap.width / 2, cy = minimap.height / 2;
+        const cell = 13;
+        const step = cell + 6;
+        // Draw corridor connectors on minimap
+        mctx.strokeStyle = '#94A3B8';
+        mctx.lineWidth = 3;
+        for (const c of (h.dungeon.corridors || [])) {
+          const ra = h.dungeon.rooms[c.a], rb = h.dungeon.rooms[c.b];
+          if (!ra || !rb) continue;
+          mctx.beginPath();
+          mctx.moveTo(cx + (ra.gx - cur.gx) * step, cy + (ra.gy - cur.gy) * step);
+          mctx.lineTo(cx + (rb.gx - cur.gx) * step, cy + (rb.gy - cur.gy) * step);
+          mctx.stroke();
+        }
+        for (const r of rooms) {
+          const rx = cx + (r.gx - cur.gx) * step - cell / 2;
+          const ry = cy + (r.gy - cur.gy) * step - cell / 2;
+          let col = '#64748B';
+          if (r.type === 'boss') col = '#E84A5F';
+          else if (r.type === 'shop') col = '#FBBF24';
+          else if (r.type === 'treasure' || r.type === 'secret') col = '#C084FC';
+          else if (r.type === 'rest') col = '#34D399';
+          else if (r.visited) col = '#B8F2D6';
+          mctx.fillStyle = col;
+          mctx.fillRect(rx, ry, cell, cell);
+          if (r.key === h.currentRoomKey) {
+            mctx.strokeStyle = '#FFF9F2'; mctx.lineWidth = 2;
+            mctx.strokeRect(rx - 1, ry - 1, cell + 2, cell + 2);
+          }
+        }
+      }
+
+      function showCombatMath(q) {
+        const bar = document.getElementById('combatMathBar');
+        const isTF = q.choices.length === 2;
+        document.getElementById('combatMathTag').textContent = isTF
+          ? `ทฤษฎี ${q.level} · ${q.topic} (ถูก / ผิด)`
+          : `คณิต ${q.level} · ${q.topic} (ไม่หยุดเกม)`;
+        document.getElementById('combatMathQ').textContent = q.q;
+        const opts = document.getElementById('combatMathOpts');
+        opts.classList.toggle('tf-mode', isTF);
+        opts.innerHTML = '';
+        q.choices.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.className = 'math-opt-btn' + (isTF ? (idx === 0 ? ' tf-true' : ' tf-false') : '');
+          b.textContent = isTF ? (idx === 0 ? '✓ ถูก' : '✕ ผิด') : c;
+          b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); engine.answerCombatMath(idx); });
+          opts.appendChild(b);
+        });
+        bar.classList.add('show');
+      }
+
+      function showPortalMath(kind, q) {
+        document.getElementById('combatMathBar').classList.remove('show');
+        document.getElementById('portalMathBadge').textContent = kind === 'world' ? `คณิต ${q.level} · รางวัลบอสโลก (สกิลใหญ่)` : `คณิต ${q.level} · รางวัลจบด่าน`;
+        document.getElementById('portalMathTitle').textContent = kind === 'world' ? 'ตอบให้ถูกเพื่อรับสกิลใหญ่ระดับตำนาน!' : 'ตอบให้ถูกเพื่อเลือก 1 จาก 3 สกิล!';
+        document.getElementById('portalMathQ').textContent = q.q;
+        const opts = document.getElementById('portalMathOpts');
+        opts.innerHTML = '';
+        q.choices.forEach((c, idx) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-lav';
+          b.textContent = c;
+          b.addEventListener('click', () => {
+            document.getElementById('portalMathModal').classList.remove('active');
+            engine.answerPortalMath(idx);
+          });
+          opts.appendChild(b);
+        });
+        document.getElementById('portalMathModal').classList.add('active');
+      }
+
+      let explainRaf = null;
+      let explainDoneFn = null;
+      function finishExplainModal() {
+        if (explainRaf) { cancelAnimationFrame(explainRaf); explainRaf = null; }
+        document.getElementById('mathExplainModal').classList.remove('active');
+        if (explainDoneFn) {
+          const cb = explainDoneFn;
+          explainDoneFn = null;
+          cb();
+        }
+      }
+      document.getElementById('btnExplainSkip').addEventListener('click', finishExplainModal);
+      document.getElementById('mathExplainModal').addEventListener('click', e => {
+        if (e.target.id === 'mathExplainModal') finishExplainModal();
+      });
+
+      function showPortalMathExplain(info, onDone) {
+        if (explainRaf) cancelAnimationFrame(explainRaf);
+        explainDoneFn = onDone;
+        document.getElementById('explainAnswerTitle').textContent = `เฉลย: ${info.correctAnswer}`;
+        document.getElementById('explainPenNote').textContent = info.penMsg ? `${info.penMsg} · รอบนี้ไม่ได้เลือกสกิล` : 'รอบนี้ไม่ได้เลือกสกิล';
+        document.getElementById('explainBody').innerHTML = `
+          <div style="font-size:12px;opacity:0.78;margin-bottom:5px;">โจทย์: ${info.question}</div>
+          <div><b style="color:#B8F2D6;">วิธีคิด:</b> ${info.explain}</div>`;
+        const fill = document.getElementById('explainTimerFill');
+        const skipBtn = document.getElementById('btnExplainSkip');
+        fill.style.width = '100%';
+        document.getElementById('mathExplainModal').classList.add('active');
+
+        const durationMs = 3000;
+        const startT = performance.now();
+        const tick = (now) => {
+          const elapsed = now - startT;
+          const remain = Math.max(0, durationMs - elapsed);
+          fill.style.width = `${(remain / durationMs) * 100}%`;
+          skipBtn.textContent = `ข้าม / ไปต่อเลย (${Math.ceil(remain / 1000)} วิ)`;
+          if (remain <= 0) {
+            finishExplainModal();
+          } else {
+            explainRaf = requestAnimationFrame(tick);
+          }
+        };
+        explainRaf = requestAnimationFrame(tick);
+      }
+
+      function showSkillModal(isMajor, options) {
+        currentSkillIsMajor = isMajor;
+        document.getElementById('skillModalBadge').textContent = isMajor ? 'รางวัลสกิลใหญ่ระดับตำนาน' : 'รางวัลสกิลติดตัว';
+        document.getElementById('skillModalTitle').textContent = isMajor ? 'เลือกสกิลใหญ่ 1 อย่าง' : 'เลือกสกิลติดตัว 1 อย่าง';
+        const wrap = document.getElementById('skillCards');
+        wrap.innerHTML = '';
+        options.forEach(sk => {
+          const card = document.createElement('div');
+          card.className = 'skill-card' + (isMajor ? ' major' : '');
+          card.innerHTML = `
+            <img src="${assets[sk.icon] || ''}" style="width:46px;height:46px;object-fit:contain;flex-shrink:0;" alt="${sk.name}" />
+            <div class="skill-card-body">
+              <div style="font-weight:900;font-size:13.5px;line-height:1.25;">${sk.name}</div>
+              <span class="badge" style="background:${RARITY_COLORS[sk.rarity] || '#ddd'};">${sk.rarity} · ระดับ ${sk.nextLevel}</span>
+              <div style="font-size:11.5px;opacity:0.86;line-height:1.35;">${sk.desc}</div>
+            </div>`;
+          card.addEventListener('click', () => {
+            document.getElementById('skillModal').classList.remove('active');
+            engine.chooseSkill(sk.id, currentSkillIsMajor);
+          });
+          wrap.appendChild(card);
+        });
+        document.getElementById('skillModal').classList.add('active');
+      }
+
+      function showSummary(sum) {
+        document.getElementById('combatMathBar').classList.remove('show');
+        document.getElementById('pauseModal').classList.remove('active');
+        document.getElementById('summaryTitle').textContent = sum.exitedEarly ? 'จบรอบและเก็บเหรียญแล้ว!' : 'พ่ายแพ้ — บันทึกเหรียญแล้ว!';
+        document.getElementById('summaryStats').innerHTML = `
+          <div>ไปถึง: <b>โลก ${sum.world} — ด่าน ${sum.stage}</b></div>
+          <div>กำจัดโจรหนู: <b>${sum.kills} ตัว</b> · เคลียร์ห้อง: <b>${sum.roomsCleared} ห้อง</b></div>
+          <div>ปราบบอสประจำโลก: <b>${sum.bossesDefeated} ตัว</b></div>
+          <div>ตอบคณิตศาสตร์ถูก: <b>${sum.mathCorrect}/${sum.mathTotal} ข้อ</b></div>
+          <div>เหรียญที่โอนเข้ากระเป๋าถาวร: <b>+${sum.transferredCoins} เหรียญ</b></div>
+          <div>ยอดเหรียญถาวรทั้งหมด: <b>${sum.permanentCoins} เหรียญ</b></div>`;
+        document.getElementById('summaryModal').classList.add('active');
+      }
+
+      // === WIRE ALL BUTTONS & CONTROLS ===
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => showScreen(btn.dataset.nav));
+      });
+      const cycleOwnedCat = (dir) => {
+        const owned = engine.save.unlockedChars;
+        if (owned.length <= 1) { showToast('ปลดล็อกแมวเพิ่มได้ที่เมนู ร้านค้าและแต่งตัว!'); return; }
+        const idx = owned.indexOf(engine.save.selectedChar);
+        engine.save.selectedChar = owned[(idx + dir + owned.length) % owned.length];
+        engine.persistSave(); refreshMenu();
+      };
+      document.getElementById('btnPrevCat').addEventListener('click', () => cycleOwnedCat(-1));
+      document.getElementById('btnNextCat').addEventListener('click', () => cycleOwnedCat(1));
+      function isFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function syncFullscreenButtons() {
+        const fs = isFullscreen();
+        const bMenu = document.getElementById('btnMenuFull');
+        const bHud = document.getElementById('btnHudFull');
+        const bSet = document.getElementById('btnToggleFull');
+        if (bMenu) bMenu.textContent = fs ? 'ออกเต็มจอ' : 'เต็มจอ';
+        if (bHud) { bHud.textContent = fs ? '⤢' : '⛶'; bHud.title = fs ? 'ออกจากเต็มจอ' : 'เต็มจอ'; }
+        if (bSet) bSet.textContent = fs ? 'ออกจากเต็มจอ' : 'เปิดเต็มจอ';
+      }
+      function toggleFullscreen() {
+        const docEl = document.documentElement;
+        if (!isFullscreen()) {
+          const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+          if (req) {
+            Promise.resolve(req.call(docEl)).then(() => {
+              syncFullscreenButtons();
+              setTimeout(resizeCanvas, 120);
+            }).catch(() => {
+              showToast('เบราว์เซอร์นี้ไม่รองรับเต็มจออัตโนมัติ — ลองเพิ่มลงหน้าจอโฮมเพื่อเล่นเต็มจอ!');
+            });
+          } else {
+            showToast('เบราว์เซอร์นี้ไม่รองรับเต็มจออัตโนมัติ — ลองเพิ่มลงหน้าจอโฮมเพื่อเล่นเต็มจอ!');
+          }
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) {
+            Promise.resolve(exit.call(document)).then(() => {
+              syncFullscreenButtons();
+              setTimeout(resizeCanvas, 120);
+            }).catch(() => {});
+          }
+        }
+      }
+      document.addEventListener('fullscreenchange', () => { syncFullscreenButtons(); setTimeout(resizeCanvas, 100); });
+      document.addEventListener('webkitfullscreenchange', () => { syncFullscreenButtons(); setTimeout(resizeCanvas, 100); });
+      document.getElementById('btnMenuFull').addEventListener('click', toggleFullscreen);
+      document.getElementById('btnToggleFull').addEventListener('click', toggleFullscreen);
+      document.getElementById('btnHudFull').addEventListener('click', toggleFullscreen);
+      syncFullscreenButtons();
+
+      document.getElementById('btnMenuMute').addEventListener('click', () => {
+        engine.audio.setMuted(!engine.audio.muted); refreshMenu();
+      });
+      document.getElementById('btnPlaySolo').addEventListener('click', () => {
+        playCinematicStart(false, null, false);
+      });
+      document.getElementById('btnOpenMulti').addEventListener('click', () => showScreen('lobbyScreen'));
+      const CUTE_CAT_NAMES = ['เหมียวส้ม', 'เหมียวมิ้นต์', 'เหมียวซากุระ', 'เหมียวลาเต้', 'เหมียวโมจิ', 'เหมียวทูน่า', 'เหมียวนินจา', 'เหมียวพุดดิ้ง', 'เหมียวคุกกี้', 'เหมียวดารา'];
+      function setPlayerNameAll(raw) {
+        const clean = (raw || '').trim().slice(0, 16);
+        engine.save.playerName = clean || 'เหมียว_' + Math.floor(100 + Math.random() * 900);
+        engine.persistSave();
+        const pInp = document.getElementById('playerNameInput');
+        const lInp = document.getElementById('lobbyNameInput');
+        if (pInp && pInp.value !== engine.save.playerName) pInp.value = engine.save.playerName;
+        if (lInp && lInp.value !== engine.save.playerName) lInp.value = engine.save.playerName;
+        const mName = document.getElementById('menuPlayerName');
+        if (mName) mName.textContent = engine.save.playerName;
+      }
+
+      document.getElementById('btnMenuEditName').addEventListener('click', () => {
+        const next = window.prompt('ตั้งชื่อผู้เล่นของคุณ (สูงสุด 16 ตัวอักษร):', engine.save.playerName || '');
+        if (next !== null && next.trim()) {
+          setPlayerNameAll(next);
+          showToast(`เปลี่ยนชื่อเป็น "${engine.save.playerName}" แล้ว!`);
+        }
+      });
+      document.getElementById('lobbyNameInput').addEventListener('input', e => {
+        const val = e.target.value.trim().slice(0, 16);
+        if (val) {
+          engine.save.playerName = val;
+          engine.persistSave();
+          const mName = document.getElementById('menuPlayerName');
+          if (mName) mName.textContent = val;
+        }
+      });
+      document.getElementById('btnRandName').addEventListener('click', () => {
+        const pick = CUTE_CAT_NAMES[Math.floor(Math.random() * CUTE_CAT_NAMES.length)] + Math.floor(10 + Math.random() * 89);
+        setPlayerNameAll(pick);
+        engine.audio.play('click');
+      });
+
+      document.getElementById('btnOpenChars').addEventListener('click', () => showScreen('charsScreen'));
+      document.getElementById('btnOpenSettings').addEventListener('click', () => showScreen('settingsScreen'));
+
+      document.getElementById('tabCats').addEventListener('click', () => { charTab = 'cats'; refreshChars(); });
+      document.getElementById('tabShopCos').addEventListener('click', () => { charTab = 'shop_cos'; refreshChars(); });
+      document.getElementById('tabCosmetics').addEventListener('click', () => { charTab = 'cosmetics'; refreshChars(); });
+
+      document.getElementById('btnCreateRoom').addEventListener('click', () => {
+        const typed = document.getElementById('lobbyNameInput').value.trim();
+        if (!typed) {
+          document.getElementById('lobbyNameInput').focus();
+          return showToast('กรุณาตั้งชื่อผู้เล่นของคุณก่อนสร้างห้อง!');
+        }
+        setPlayerNameAll(typed);
+        const code = engine.mp.createRoom(engine.getProfile(), document.getElementById('wsUrlInput').value.trim());
+        showToast(`สร้างห้อง ${code} ในชื่อ "${engine.save.playerName}" เรียบร้อย!`);
+      });
+      document.getElementById('btnJoinRoom').addEventListener('click', () => {
+        const typed = document.getElementById('lobbyNameInput').value.trim();
+        if (!typed) {
+          document.getElementById('lobbyNameInput').focus();
+          return showToast('กรุณาตั้งชื่อผู้เล่นของคุณก่อนเข้าห้อง!');
+        }
+        setPlayerNameAll(typed);
+        const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+        if (!code) return showToast('กรุณากรอกรหัสห้อง 4 ตัวอักษร');
+        engine.mp.joinRoom(code, engine.getProfile(), document.getElementById('wsUrlInput').value.trim());
+        renderLobby(engine.mp.getLobbyState());
+        showToast(`กำลังเข้าร่วมห้อง ${code}...`);
+      });
+      document.getElementById('btnCopyCode').addEventListener('click', () => {
+        const code = engine.mp.roomCode || '';
+        if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+        showToast(`คัดลอกรหัสห้อง ${code} แล้ว!`);
+      });
+      document.getElementById('btnToggleReady').addEventListener('click', () => {
+        const me = engine.mp.players.get(engine.mp.playerId);
+        engine.mp.setReady(!(me && me.ready), engine.getProfile());
+      });
+      document.getElementById('btnStartCoop').addEventListener('click', () => {
+        playCinematicStart(true, null, true);
+      });
+      document.getElementById('btnLeaveLobby').addEventListener('click', () => {
+        engine.mp.leaveRoom();
+        renderLobby(engine.mp.getLobbyState());
+      });
+
+      document.getElementById('playerNameInput').addEventListener('input', e => {
+        engine.save.playerName = e.target.value.trim() || 'เหมียวนักรบ';
+        engine.persistSave();
+      });
+      document.getElementById('btnToggleMute').addEventListener('click', () => {
+        engine.audio.setMuted(!engine.audio.muted);
+        refreshSettings();
+      });
+      document.getElementById('btnHudMute').addEventListener('click', () => {
+        engine.audio.setMuted(!engine.audio.muted);
+        document.getElementById('btnHudMute').textContent = engine.audio.muted ? 'ปิดเสียง' : 'เสียง';
+      });
+      document.getElementById('btnPauseRun').addEventListener('click', () => {
+        engine.paused = true;
+        document.getElementById('pauseModal').classList.add('active');
+      });
+      document.getElementById('btnResumeRun').addEventListener('click', () => {
+        document.getElementById('pauseModal').classList.remove('active');
+        engine.paused = false;
+        engine.lastTime = performance.now();
+      });
+      document.getElementById('btnEndRunNow').addEventListener('click', () => engine.endRun(true));
+      document.getElementById('btnSummaryHome').addEventListener('click', () => {
+        playCinematicReturnToMenu();
+      });
+
+      // Prevent long-press browser copy/save image menu & accidental image dragging across the game
+      window.addEventListener('contextmenu', e => {
+        if (!e.target || e.target.tagName !== 'INPUT') e.preventDefault();
+      });
+      window.addEventListener('dragstart', e => e.preventDefault());
+
+      // Multi-touch instant Skill & Weapon Switch buttons (use pointerdown so they work while holding Joystick!)
+      const btnSkill = document.getElementById('btnActiveSkill');
+      const btnSwitch = document.getElementById('btnSwitchWeapon');
+      btnSkill.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        engine.triggerActiveSkill();
+      });
+      btnSwitch.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        engine.switchWeapon();
+      });
+
+      // Big Unified Action Button (True Multi-Touch: tracks its own pointerId independently of Joystick!)
+      const btnAction = document.getElementById('btnAction');
+      let actionPointerId = null;
+      const startAction = (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        btnAction.classList.add('pressed');
+        const didInteract = engine.pressAction();
+        if (!didInteract) engine.setActionHeld(true);
+      };
+      const stopAction = () => {
+        actionPointerId = null;
+        btnAction.classList.remove('pressed');
+        engine.setActionHeld(false);
+      };
+      btnAction.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (actionPointerId !== null) return;
+        actionPointerId = e.pointerId;
+        try { btnAction.setPointerCapture(e.pointerId); } catch (_) {}
+        startAction(e);
+      });
+      btnAction.addEventListener('pointerup', e => { if (e.pointerId === actionPointerId) stopAction(); });
+      btnAction.addEventListener('pointercancel', e => { if (e.pointerId === actionPointerId) stopAction(); });
+      btnAction.addEventListener('lostpointercapture', e => { if (e.pointerId === actionPointerId) stopAction(); });
+
+      // Desktop Canvas Left-Click also triggers Unified Action (Attack / Interact)
+      canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button === 0 && engine.running && !engine.paused) {
+          startAction(e);
+        }
+      });
+      window.addEventListener('pointerup', e => {
+        if (e.pointerType === 'mouse') stopAction();
+      });
+
+      // Keyboard controls (Desktop)
+      window.addEventListener('keydown', e => {
+        engine.keys[e.code] = true;
+        if (!engine.running || engine.paused) return;
+        if (e.code === 'Space') { e.preventDefault(); engine.triggerActiveSkill(); }
+        if (e.code === 'KeyQ') engine.switchWeapon();
+        if (e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'Enter') {
+          if (!e.repeat) {
+            const didInteract = engine.pressAction();
+            if (!didInteract) engine.setActionHeld(true);
+          }
+        }
+      });
+      window.addEventListener('keyup', e => {
+        engine.keys[e.code] = false;
+        if (e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'Enter') {
+          engine.setActionHeld(false);
+        }
+      });
+
+      // Touch & Pointer Virtual Joystick (Mobile-first)
+      const joyZone = document.getElementById('joyZone');
+      const joyKnob = document.getElementById('joyKnob');
+      let joyPointer = null;
+      function updateJoy(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width / 2 - 22;
+        let dx = clientX - cx, dy = clientY - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        engine.joy.active = true;
+        engine.joy.dx = dx / maxR;
+        engine.joy.dy = dy / maxR;
+      }
+      function resetJoy() {
+        joyPointer = null;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+        engine.joy.active = false; engine.joy.dx = 0; engine.joy.dy = 0;
+      }
+      joyZone.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (joyPointer !== null) return;
+        joyPointer = e.pointerId;
+        try { joyZone.setPointerCapture(e.pointerId); } catch (_) {}
+        updateJoy(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointermove', e => {
+        if (e.pointerId === joyPointer) {
+          e.preventDefault();
+          updateJoy(e.clientX, e.clientY);
+        }
+      });
+      joyZone.addEventListener('pointerup', e => { if (e.pointerId === joyPointer) resetJoy(); });
+      joyZone.addEventListener('pointercancel', e => { if (e.pointerId === joyPointer) resetJoy(); });
+      joyZone.addEventListener('lostpointercapture', e => { if (e.pointerId === joyPointer) resetJoy(); });
+
+      // === INTERACTIVE SPOTLIGHT COACHMARK + PLAYABLE TUTORIAL STAGE ===
+      const coachLayer = document.getElementById('coachLayer');
+      const coachSpot = document.getElementById('coachSpotlight');
+      const coachTip = document.getElementById('coachTip');
+      const coachStepTag = document.getElementById('coachStepTag');
+      const coachMsg = document.getElementById('coachMsg');
+      const coachHint = document.getElementById('coachHint');
+      const btnCoachNext = document.getElementById('btnCoachNext');
+      const btnSkipTutStage = document.getElementById('btnSkipTutStage');
+
+      let menuTourActive = false;
+      let menuTourIdx = 0;
+      let currentTargetEl = null;
+      let currentClickHandler = null;
+
+      function positionSpotlight(targetEl, noDim = false) {
+        if (!targetEl) {
+          coachSpot.style.opacity = '0';
+          coachTip.style.left = '50%';
+          coachTip.style.top = '18%';
+          coachTip.style.transform = 'translateX(-50%)';
+          return;
+        }
+        const rect = targetEl.getBoundingClientRect();
+        const pad = 7;
+        const left = Math.max(4, rect.left - pad);
+        const top = Math.max(4, rect.top - pad);
+        const width = Math.min(window.innerWidth - 8, rect.width + pad * 2);
+        const height = Math.min(window.innerHeight - 8, rect.height + pad * 2);
+
+        coachLayer.classList.toggle('no-dim', noDim);
+        coachSpot.style.opacity = '1';
+        coachSpot.style.left = left + 'px';
+        coachSpot.style.top = top + 'px';
+        coachSpot.style.width = width + 'px';
+        coachSpot.style.height = height + 'px';
+
+        // Place tooltip cleanly above or below the spotlight without going offscreen
+        const tipW = Math.min(310, window.innerWidth * 0.88);
+        let tipLeft = Math.max(12, Math.min(window.innerWidth - tipW - 12, left + width / 2 - tipW / 2));
+        const spaceBelow = window.innerHeight - (top + height);
+        const tipH = 132;
+        let tipTop = spaceBelow >= tipH + 16 ? (top + height + 12) : Math.max(54, top - tipH - 12);
+        coachTip.style.transform = 'none';
+        coachTip.style.left = tipLeft + 'px';
+        coachTip.style.top = tipTop + 'px';
+      }
+
+      function clearCoachListener() {
+        if (currentTargetEl && currentClickHandler) {
+          currentTargetEl.removeEventListener('click', currentClickHandler);
+        }
+        currentTargetEl = null;
+        currentClickHandler = null;
+      }
+
+      function hideCoach() {
+        clearCoachListener();
+        coachLayer.classList.remove('active', 'no-dim');
+        menuTourActive = false;
+      }
+
+      function markTutorialDone() {
+        if (!engine.save.tutorialSeen) {
+          engine.save.tutorialSeen = true;
+          engine.persistSave();
+        }
+      }
+
+      // Playable Tutorial Stage Coachmarks (non-blocking no-dim spotlight over actual controls!)
+      function handleTutorialStageStep(stepName) {
+        if (!engine.isTutorial) return;
+        btnSkipTutStage.classList.add('show');
+        coachLayer.classList.add('active', 'no-dim');
+        btnCoachNext.style.display = 'none';
+        document.getElementById('btnCoachSkip').style.display = 'none';
+
+        if (stepName === 'move') {
+          coachStepTag.textContent = 'ด่านสอนเล่น · 1/4 เดิน';
+          coachMsg.innerHTML = '<span class="coach-hand">👆</span> ลองเลื่อน <b>จอยซ้ายล่าง</b> (หรือ WASD) เพื่อเดิน!';
+          coachHint.textContent = 'เดินนิดเดียวก็ผ่านเลย';
+          positionSpotlight(document.getElementById('joyZone'), true);
+        } else if (stepName === 'chest') {
+          coachStepTag.textContent = 'ด่านสอนเล่น · 2/4 เปิดหีบ';
+          coachMsg.innerHTML = '<span class="coach-hand">📦</span> เดินไปใกล้ <b>หีบสมบัติ</b> แล้วแตะปุ่มนี้ (จะเปลี่ยนเป็นสีเขียวและไม่ยิงกระสุน)';
+          coachHint.textContent = 'รับอาวุธใหม่จากหีบ';
+          positionSpotlight(document.getElementById('btnAction'), true);
+        } else if (stepName === 'combat') {
+          coachStepTag.textContent = 'ด่านสอนเล่น · 3/4 โจมตี & สกิล';
+          coachMsg.innerHTML = '<span class="coach-hand">⚔️</span> กดค้าง <b>ปุ่มโจมตี</b> หรือแตะ <b>ปุ่มสกิลม่วง</b> เพื่อกำจัดหนูฝึกหัด 2 ตัว!';
+          coachHint.textContent = 'เล็งให้อัตโนมัติ กดพร้อมเดินได้เลย';
+          positionSpotlight(document.getElementById('btnAction'), true);
+        } else if (stepName === 'math') {
+          coachStepTag.textContent = 'ด่านสอนเล่น · 4/4 โจทย์บัฟพลัง';
+          coachMsg.innerHTML = '<span class="coach-hand">✨</span> โจทย์ทฤษฎีระหว่างสู้! แตะตอบ <b>✓ ถูก</b> หรือ <b>✕ ผิด</b> เพื่อรับบัฟตีแรง!';
+          coachHint.textContent = 'ไม่ต้องคำนวณ แค่กดถูก/ผิด';
+          setTimeout(() => positionSpotlight(document.getElementById('combatMathBar'), true), 80);
+        }
+      }
+
+      function handleTutorialStageComplete() {
+        btnSkipTutStage.classList.remove('show');
+        hideCoach();
+        showToast('ผ่านด่านสอนเล่น! รับโบนัส +30 เหรียญถาวร');
+        showScreen('menuScreen');
+        engine.audio.fadeInBgm('menu', 700);
+        // Now run the short interactive Menu & Shop Spotlight Tour!
+        setTimeout(() => startMenuSpotlightTour(0), 420);
+      }
+
+      btnSkipTutStage.addEventListener('click', () => {
+        engine.stopTutorialRun(false);
+        btnSkipTutStage.classList.remove('show');
+        hideCoach();
+        markTutorialDone();
+        showScreen('menuScreen');
+        engine.audio.fadeInBgm('menu', 700);
+        showToast('ข้ามโหมดสอนเล่นแล้ว — กดเล่นได้ทันที!');
+      });
+
+      // Interactive Menu & Shop Spotlight Tour (Real click-through on actual buttons!)
+      const MENU_TOUR_STEPS = [
+        {
+          screen: 'menuScreen',
+          targetId: 'btnOpenChars',
+          msg: 'แตะปุ่ม <b>ร้านค้าและแต่งตัว</b> เพื่อดูวิธีซื้อตัวละครและแปะสติ๊กเกอร์!',
+          hint: 'แตะที่ปุ่มที่ไฮไลต์ได้เลย',
+          clickAdvances: true
+        },
+        {
+          screen: 'charsScreen',
+          tab: 'cats',
+          targetId: 'tabShopCos',
+          msg: 'หน้านี้ซื้อตัวละครแมวใหม่ได้ ลองแตะ <b>ซื้อของตกแต่ง</b> เพื่อดูของแต่งตัว!',
+          hint: 'แตะที่แท็บที่ไฮไลต์',
+          clickAdvances: true
+        },
+        {
+          screen: 'charsScreen',
+          tab: 'shop_cos',
+          targetId: 'tabCosmetics',
+          msg: 'ซื้อโบว์ มงกุฎ แว่นตาได้ที่นี่ ต่อไปแตะ <b>แต่งตัวแปะสติ๊กเกอร์</b> เพื่อลองวางของ!',
+          hint: 'แตะที่แท็บแต่งตัว',
+          clickAdvances: true
+        },
+        {
+          screen: 'charsScreen',
+          tab: 'cosmetics',
+          targetId: 'dressStage',
+          msg: 'ตรงนี้ลากสติ๊กเกอร์วางตรงไหนบนตัวแมวก็ได้ พร้อมปรับ <b>Z-Index (หน้า/หลังแมว)</b>!',
+          hint: 'กดถัดไปเพื่อกลับหน้าเมนู',
+          clickAdvances: false
+        },
+        {
+          screen: 'menuScreen',
+          targetId: 'btnMenuEditName',
+          msg: 'กดปุ่มนี้เพื่อ <b>ตั้งชื่อตัวเอง</b> ก่อนชวนเพื่อนเล่น Co-op จะได้ไม่สับสนชื่อ!',
+          hint: 'กดเสร็จสิ้นเพื่อเริ่มเล่นเลย',
+          clickAdvances: false
+        }
+      ];
+
+      function renderMenuTourStep() {
+        if (!menuTourActive) return;
+        clearCoachListener();
+        const step = MENU_TOUR_STEPS[menuTourIdx];
+        if (!step) {
+          hideCoach();
+          markTutorialDone();
+          showScreen('menuScreen');
+          showToast('พร้อมผจญภัยแล้ว! กดเริ่มตะลุยดันเจี้ยนได้เลย');
+          return;
+        }
+        if (step.screen === 'charsScreen') {
+          if (step.tab) charTab = step.tab;
+          showScreen('charsScreen');
+        } else {
+          showScreen('menuScreen');
+        }
+
+        coachLayer.classList.add('active');
+        coachLayer.classList.remove('no-dim');
+        document.getElementById('btnCoachSkip').style.display = 'inline-flex';
+        btnCoachNext.style.display = 'inline-flex';
+        coachStepTag.textContent = `พาดูเมนู · ${menuTourIdx + 1}/${MENU_TOUR_STEPS.length}`;
+        coachMsg.innerHTML = `<span class="coach-hand">👆</span> ${step.msg}`;
+        coachHint.textContent = step.hint;
+        btnCoachNext.textContent = menuTourIdx === MENU_TOUR_STEPS.length - 1 ? 'เริ่มเล่นเลย!' : 'ถัดไป ›';
+
+        setTimeout(() => {
+          const el = document.getElementById(step.targetId);
+          positionSpotlight(el, false);
+          if (el && step.clickAdvances) {
+            currentTargetEl = el;
+            currentClickHandler = () => {
+              setTimeout(() => {
+                if (menuTourActive) { menuTourIdx++; renderMenuTourStep(); }
+              }, 80);
+            };
+            el.addEventListener('click', currentClickHandler);
+          }
+        }, 60);
+      }
+
+      function startMenuSpotlightTour(idx = 0) {
+        menuTourActive = true;
+        menuTourIdx = idx;
+        renderMenuTourStep();
+      }
+
+      btnCoachNext.addEventListener('click', () => {
+        if (!menuTourActive) return;
+        menuTourIdx++;
+        renderMenuTourStep();
+      });
+      document.getElementById('btnCoachSkip').addEventListener('click', () => {
+        hideCoach();
+        markTutorialDone();
+        showScreen('menuScreen');
+      });
+      window.addEventListener('resize', () => {
+        if (menuTourActive && MENU_TOUR_STEPS[menuTourIdx]) {
+          positionSpotlight(document.getElementById(MENU_TOUR_STEPS[menuTourIdx].targetId), false);
+        }
+      });
+
+      // Settings button: allow replaying the menu spotlight tour anytime (playable tutorial stage is 1-time only!)
+      document.getElementById('btnReplayTutorial').addEventListener('click', () => {
+        showScreen('menuScreen');
+        startMenuSpotlightTour(0);
+      });
+
+      refreshMenu();
+      // First-time players automatically enter the Playable Tutorial Stage ONCE (skippable anytime)!
+      if (!engine.save.tutorialSeen) {
+        setTimeout(() => {
+          showScreen('gameScreen');
+          engine.startTutorialRun();
+        }, 250);
+      }
+
+      const unlockMenuMusic = () => {
+        engine.audio.unlock();
+        if (!engine.running) engine.audio.startBgm('menu');
+        window.removeEventListener('pointerdown', unlockMenuMusic);
+        window.removeEventListener('keydown', unlockMenuMusic);
+      };
+      window.addEventListener('pointerdown', unlockMenuMusic);
+      window.addEventListener('keydown', unlockMenuMusic);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "agents": 50,
+  "elapsedMs": 3779,
+  "framesSimulated": 310396,
+  "corridorsWalked": 1144,
+  "roomsCleared": 300,
+  "enemiesDefeated": 838,
+  "bossesDefeated": 50,
+  "chestsOpened": 250,
+  "shopPurchases": 275,
+  "mathAnswered": 189,
+  "mathCorrect": 182,
+  "skillsPicked": 150,
+  "coopSyncedRuns": 10,
+  "bugs": []
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "slot": "menu",
+    "source": "Original MEOW WARRIOR Soundtrack (Lyria)",
+    "segment": "0s+24s",
+    "kb": 188.3
+  },
+  {
+    "slot": "dungeon",
+    "source": "Original MEOW WARRIOR Soundtrack (Lyria)",
+    "segment": "12s+32s",
+    "kb": 250.9
+  },
+  {
+    "slot": "boss",
+    "source": "Original MEOW WARRIOR Soundtrack (Lyria)",
+    "segment": "60s+32s",
+    "kb": 250.9
+  }
+]

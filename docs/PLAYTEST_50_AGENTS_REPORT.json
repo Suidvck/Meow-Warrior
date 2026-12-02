@@ -1,0 +1,214 @@
+{
+  "totalAgents": 50,
+  "elapsedMs": 2528,
+  "totalChecks": 500,
+  "passedChecks": 500,
+  "bugs": [
+    {
+      "code": "ENEMY_SPAWN_ON_PROP",
+      "severity": "MEDIUM",
+      "detail": "ศัตรูบางตัวเกิดทับสิ่งกีดขวาง (ถังไม้/คริสตัล) ในห้องต่อสู้ ทำให้ติดอยู่บนพร็อพ",
+      "agents": [
+        "Agent #01",
+        "Agent #01",
+        "Agent #02",
+        "Agent #02",
+        "Agent #03",
+        "Agent #04",
+        "Agent #05"
+      ]
+    },
+    {
+      "code": "ENEMY_WALK_THROUGH_PROPS",
+      "severity": "MEDIUM",
+      "detail": "ศัตรูและบอสเดินทะลุสิ่งกีดขวาง (ถังไม้/เห็ด/คริสตัล) ได้ ทั้งที่ผู้เล่นและกระสุนติดสิ่งกีดขวาง",
+      "agents": [
+        "Agent #01",
+        "Agent #02",
+        "Agent #03",
+        "Agent #04",
+        "Agent #05"
+      ]
+    },
+    {
+      "code": "BOSS_SPAWN_CLOSE_NORTH",
+      "severity": "MEDIUM",
+      "detail": "ถ้าผู้เล่นเดินเข้าห้องบอสจากทางเดินทิศเหนือ บอส (เกิดที่ cy - 60) อยู่ใกล้ปากประตูเกินไป อาจโดนชนทันทีที่ประตูเปิด",
+      "agents": [
+        "Agent #11",
+        "Agent #13",
+        "Agent #14"
+      ]
+    },
+    {
+      "code": "COMBAT_MATH_LINGERS",
+      "severity": "LOW",
+      "detail": "แผงโจทย์คณิตระหว่างสู้ยังคงค้างอยู่บนหน้าจอแม้เคลียร์ห้องจบแล้ว (ควรเก็บหรือให้ตอบต่อแบบชัดเจน)",
+      "agents": [
+        "Agent #16",
+        "Agent #17",
+        "Agent #18",
+        "Agent #19",
+        "Agent #20"
+      ]
+    },
+    {
+      "code": "SKILL_MODAL_EMPTY_MAXED",
+      "severity": "HIGH",
+      "detail": "หากเล่นโหมด Endless จนอัปสกิลติดตัวครบเลเวลสูงสุดทั้งหมด หน้าต่างเลือกสกิลจะว่างเปล่า (0 การ์ด) ทำให้กดไปต่อไม่ได้ (Soft-lock!)",
+      "agents": [
+        "Agent #21",
+        "Agent #22",
+        "Agent #23",
+        "Agent #24",
+        "Agent #25"
+      ]
+    },
+    {
+      "code": "DODGE_UNCAPPED",
+      "severity": "MEDIUM",
+      "detail": "ค่าโอกาสหลบหลีก (Dodge Chance) ไม่มีเพดานจำกัด หากซ้อนสกิลหลายขั้นอาจเกิน 75–100% จนกลายเป็นอมตะ",
+      "agents": [
+        "Agent #21",
+        "Agent #22",
+        "Agent #23",
+        "Agent #24",
+        "Agent #25"
+      ]
+    },
+    {
+      "code": "MP_ENEMY_STATE_DESYNC",
+      "severity": "HIGH",
+      "detail": "ในโหมด Co-op มีการซิงก์ตำแหน่งผู้เล่น เหรียญ EXP บัฟคณิต และการชุบชีวิตแล้ว แต่ยังไม่ได้ส่ง Snapshot ตำแหน่ง/เลือดศัตรูและ seed แผนที่จาก Host ไปยัง Guest ทำให้แผนที่และศัตรูของแต่ละคนไม่ตรงกัน",
+      "agents": [
+        "Agent #31",
+        "Agent #32",
+        "Agent #33",
+        "Agent #34",
+        "Agent #35"
+      ]
+    },
+    {
+      "code": "THAI_GRAPHEME_SLICE",
+      "severity": "LOW",
+      "detail": "การตัดชื่ออาวุธด้วย .slice(0, 8) บนปุ่มสลับอาวุธอาจตัดกลางสระลอย/วรรณยุกต์ภาษาไทย (ควรใช้ CSS text-overflow: ellipsis แทนการ slice)",
+      "agents": [
+        "Agent #41",
+        "Agent #42",
+        "Agent #43",
+        "Agent #44",
+        "Agent #45"
+      ]
+    }
+  ],
+  "improvements": [
+    {
+      "code": "PLAYER_BULLET_IGNORE_PROPS",
+      "priority": "MEDIUM",
+      "detail": "กระสุนของผู้เล่นทะลุสิ่งกีดขวางได้ ขณะที่กระสุนศัตรูชนสิ่งกีดขวาง (อาจทำให้ยิงดักหลังถังง่ายเกินไป)",
+      "agents": [
+        "Agent #06",
+        "Agent #07",
+        "Agent #08",
+        "Agent #09",
+        "Agent #10"
+      ]
+    },
+    {
+      "code": "WEAPON_DROP_SWAP",
+      "priority": "LOW",
+      "detail": "เมื่อเก็บอาวุธครบ 3 ชิ้นแล้วเปิดหีบใหม่ อาวุธใหม่จะทับอาวุธที่ถืออยู่ทันทีโดยไม่มีหน้าต่างยืนยันหรือดรอปอาวุธเก่าลงพื้น",
+      "agents": [
+        "Agent #06",
+        "Agent #07",
+        "Agent #08",
+        "Agent #09",
+        "Agent #10"
+      ]
+    },
+    {
+      "code": "MATH_LATEX_EXPLANATION",
+      "priority": "MEDIUM",
+      "detail": "เมื่อตอบโจทย์คณิตศาสตร์ผิด ปัจจุบันบอกแค่เฉลย ควรเพิ่มคำอธิบายวิธีคิดสั้นๆ 1 บรรทัดเพื่อช่วยนักเรียนทบทวน",
+      "agents": [
+        "Agent #16",
+        "Agent #17",
+        "Agent #18",
+        "Agent #19",
+        "Agent #20"
+      ]
+    },
+    {
+      "code": "SHOP_PREVIEW_STATS",
+      "priority": "LOW",
+      "detail": "ไอเทมอาวุธในร้านค้าในดันเจี้ยนแสดงแค่ชื่อและราคา ควรแสดงค่าพลังโจมตี/ระดับความหายากก่อนกดซื้อ",
+      "agents": [
+        "Agent #26",
+        "Agent #27",
+        "Agent #28",
+        "Agent #29",
+        "Agent #30"
+      ]
+    },
+    {
+      "code": "MOBILE_HUD_TOP_STACK",
+      "priority": "HIGH",
+      "detail": "บนจอมือถือแนวตั้งขนาดเล็ก (360×640) เมื่อสู้บอสพร้อมโจทย์คณิต กล่อง .hud-top-center (ด่าน + หลอดเลือดบอส + โจทย์คณิต) อาจซ้อนทับกับแถบเลือดมุมซ้ายบนและแผนที่ย่อมุมขวาบน",
+      "agents": [
+        "Agent #36",
+        "Agent #37",
+        "Agent #38",
+        "Agent #39",
+        "Agent #40"
+      ]
+    },
+    {
+      "code": "MOBILE_MATH_BTN_SMALL",
+      "priority": "MEDIUM",
+      "detail": "ปุ่มตัวเลือกโจทย์คณิตระหว่างต่อสู้ (math-opt-btn) สูงประมาณ 28px เล็กกว่ามาตรฐานนิ้วกดบนมือถือ (40–44px) อาจกดพลาดขณะเดินหลบกระสุน",
+      "agents": [
+        "Agent #36",
+        "Agent #37",
+        "Agent #38",
+        "Agent #39",
+        "Agent #40"
+      ]
+    },
+    {
+      "code": "MINOR_ENG_ABBREV",
+      "priority": "LOW",
+      "detail": "ยังมีคำย่อสากลอย่าง EXP / HP ในบางจุด (สามารถคงไว้ได้ตามความคุ้นเคยเกมเมอร์ไทย หรือเปลี่ยนเป็น พลังชีวิต/ค่าประสบการณ์ ทั้งหมด)",
+      "agents": [
+        "Agent #41",
+        "Agent #42",
+        "Agent #43",
+        "Agent #44",
+        "Agent #45"
+      ]
+    },
+    {
+      "code": "THAI_WEB_FONT",
+      "priority": "MEDIUM",
+      "detail": "กำหนดฟอนต์ Noto Sans Thai ไว้ใน CSS แต่ยังไม่ได้โหลดฟอนต์เว็บ หากเครื่องผู้ใช้ไม่มีฟอนต์อาจ fallback เป็นฟอนต์ระบบที่หัวเหลี่ยมไม่เข้ากับสไตล์การ์ตูนพาสเทล",
+      "agents": [
+        "Agent #41",
+        "Agent #42",
+        "Agent #43",
+        "Agent #44",
+        "Agent #45"
+      ]
+    },
+    {
+      "code": "AUTO_MAGNET_ON_CLEAR",
+      "priority": "MEDIUM",
+      "detail": "เมื่อเคลียร์ห้องเสร็จ เหรียญและ EXP ที่ตกไกลๆ ยังไม่ดูดเข้าหาตัวอัตโนมัติ (ต้องเดินไล่เก็บเองก่อนเดินออกทางเดิน)",
+      "agents": [
+        "Agent #46",
+        "Agent #47",
+        "Agent #48",
+        "Agent #49",
+        "Agent #50"
+      ]
+    }
+  ]
+}

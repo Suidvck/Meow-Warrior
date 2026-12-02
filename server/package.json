@@ -1,0 +1,13 @@
+{
+  "name": "meow-warrior-server",
+  "version": "1.0.0",
+  "description": "Authoritative 4-player co-op WebSocket server for MEOW WARRIOR",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node ../tests/run_tests.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

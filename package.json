@@ -1,0 +1,11 @@
+{
+  "name": "meow-warrior",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MEOW WARRIOR \u2014 Pastel Action Roguelike + Arcane Math Dungeon Crawler (Vercel Ready)",
+  "scripts": {
+    "dev": "npx serve .",
+    "server": "node server/index.js",
+    "test": "node tests/run_tests.js"
+  }
+}

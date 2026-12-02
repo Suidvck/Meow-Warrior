@@ -1,0 +1,1189 @@
+{
+  "project": "MEOW WARRIOR",
+  "version": "1.0.0",
+  "generated_at": "2026-12-01T19:21:00+07:00",
+  "drive_root_folder_id": "1jYIfEDHnhx_4gRGdcUvigN1SnlhJ6ZSc",
+  "master_reference": {
+    "style_sheet": {
+      "filename": "MEOW_WARRIOR_MASTER_STYLE.png",
+      "drive_id": "1hsC8HS2CUjhGWTbWo1OOmQfq-naquU74",
+      "path": "references/MEOW_WARRIOR_MASTER_STYLE.png"
+    },
+    "style_guide": {
+      "filename": "ART_STYLE_GUIDE.md",
+      "drive_id": "1lGWK4tOz9TV3zws1u-iLiE7UDVLekq45K3gnKQLUZvI",
+      "path": "references/ART_STYLE_GUIDE.md"
+    }
+  },
+  "total_assets": 146,
+  "assets": [
+    {
+      "category": "branding",
+      "subcategory": "logo",
+      "filename": "meow_warrior_logo_main.png",
+      "drive_id": "1NnsAQPGtBT4vu0qbL6aVY2BBm_jxLhGv",
+      "dimensions": "1118x629",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "branding",
+      "subcategory": "logo",
+      "filename": "meow_warrior_logo_alt.png",
+      "drive_id": "1lkUOq00BU3zJEBNSTgB322AoKtcaY7Da",
+      "dimensions": "1113x626",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "branding",
+      "subcategory": "app_icon",
+      "filename": "meow_warrior_app_icon.png",
+      "drive_id": "1dAeCwq5rxnb62uO98tK_X2kiCifsVkmU",
+      "dimensions": "1024x1024",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "branding",
+      "subcategory": "app_icon",
+      "filename": "meow_warrior_favicon.png",
+      "drive_id": "1FuqTniYYKSPJRKrvLkAhskLtM04MJX2-",
+      "dimensions": "725x725",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "branding",
+      "subcategory": "promotional",
+      "filename": "meow_warrior_key_art.png",
+      "drive_id": "1kQNpmJhSUiyq8eS-hERgmZUqSF3Mu4Ar",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "branding",
+      "subcategory": "promotional",
+      "filename": "meow_warrior_loading_screen.png",
+      "drive_id": "1ySiPHZQzrI7BWxBk0So2ikanxtHG60K-",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "starter_cat",
+      "filename": "cat_starter_peach_cream.png",
+      "drive_id": "1DW98F6uI0kP_8GHpI0eQYuw7ji1KoFee",
+      "dimensions": "778x778",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "starter_cat",
+      "filename": "cat_starter_pastel_pink.png",
+      "drive_id": "1hhKt_tuSKOgKbIdvGR7l8S_ZBQOcn7Wq",
+      "dimensions": "780x780",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "starter_cat",
+      "filename": "cat_starter_lavender.png",
+      "drive_id": "1bKfxJBK-QIg0FpIE47qZCkQjjBLSmYd0",
+      "dimensions": "780x780",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_knight.png",
+      "drive_id": "1S40arOWgLnzI4Jv7ktu0reC2c8VTeEYl",
+      "dimensions": "879x879",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_mage.png",
+      "drive_id": "1EKE6L-_fqZzR3idEHcZ33elSumWaCDuC",
+      "dimensions": "880x880",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_ninja.png",
+      "drive_id": "1tQNCe1FYWYxFPDuOnd9LAlaNTeaTnPTS",
+      "dimensions": "778x778",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_healer.png",
+      "drive_id": "1J6pApVVtUf4tD_8vqZgEEqAkr55L61G0",
+      "dimensions": "779x779",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_pirate.png",
+      "drive_id": "1M0_7tiCQJCN1TeBlcdWBiEIMlyIEbgKU",
+      "dimensions": "843x843",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_royal.png",
+      "drive_id": "1bdRMfMHuySa5Xl12kAPfV3KSQMCzNEtz",
+      "dimensions": "824x824",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_samurai.png",
+      "drive_id": "1n7bkTX_Waq6MqQC15MHS29e_862Hij79",
+      "dimensions": "821x821",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_scientist.png",
+      "drive_id": "1nsZng0bwmIvms2viASdw5oFsz8I9BMp4",
+      "dimensions": "835x835",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_chef.png",
+      "drive_id": "1Zp3EB6aHyohuD2O1gSEsIbtDYUlT471-",
+      "dimensions": "951x951",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_adventurer.png",
+      "drive_id": "1p82uKqb2mXiGDTAy48qk1-sIVO4JAtrj",
+      "dimensions": "908x908",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "unlockable_cats",
+      "filename": "cat_warrior.png",
+      "drive_id": "18_SFRf8lcwnUrp2aMilj4gZvbHoQYL_n",
+      "dimensions": "937x937",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "portraits",
+      "filename": "portrait_starter_cat.png",
+      "drive_id": "1J8ygbIjV1Q3rt_FUKueswXBXTMUeMC3C",
+      "dimensions": "765x848",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "portraits",
+      "filename": "portrait_knight_cat.png",
+      "drive_id": "1W39N5aWCSgfpTUnLfq69V2FGCOuTlRK7",
+      "dimensions": "750x930",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "portraits",
+      "filename": "portrait_mage_cat.png",
+      "drive_id": "1X0STifNsqBHOg12wefPsv-L8TSwxGstg",
+      "dimensions": "828x938",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "portraits",
+      "filename": "portrait_ninja_cat.png",
+      "drive_id": "1CEO_I5u0Pmc3jPk5_zQfHmmZ4PV6w8rT",
+      "dimensions": "765x849",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "cosmetics",
+      "filename": "cosmetic_royal_crown.png",
+      "drive_id": "11hWoi_PLTRtktDx1onjLMnNw6NgA_QKC",
+      "dimensions": "758x666",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "cosmetics",
+      "filename": "cosmetic_wizard_hat.png",
+      "drive_id": "1inV_6U20gZZOT1OiIgLNjXrmb1LRcxAw",
+      "dimensions": "830x650",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "cosmetics",
+      "filename": "cosmetic_pink_bow.png",
+      "drive_id": "1BXt6yOLaIg75-rHz5fwaBdXCXKX7LqJ3",
+      "dimensions": "811x757",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "cosmetics",
+      "filename": "cosmetic_cozy_scarf.png",
+      "drive_id": "1XTCGX5sgohJsrVfJfUyzYNWk9AK29Z6b",
+      "dimensions": "741x735",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "cosmetics",
+      "filename": "cosmetic_round_glasses.png",
+      "drive_id": "12KFaWaVQV6mLlXIno6hIt5obzRyECi5k",
+      "dimensions": "920x462",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "characters",
+      "subcategory": "cosmetics",
+      "filename": "cosmetic_adventurer_backpack.png",
+      "drive_id": "1_Jpes2CiMDbm38zQ8OOEdoBgWbOT4Rb5",
+      "dimensions": "738x734",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "basic",
+      "filename": "enemy_mouse_bandit.png",
+      "drive_id": "1hQjZN0RgGA8JO87NZcyD9fw1-Rht01Hi",
+      "dimensions": "855x855",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "basic",
+      "filename": "enemy_mouse_melee.png",
+      "drive_id": "1BmYmymWVRXwa5sE4WkeobPGwawIQL5Tw",
+      "dimensions": "855x855",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "basic",
+      "filename": "enemy_mouse_archer.png",
+      "drive_id": "1OClVorAbeUqcl4gkYU8GEx3Wta3Y4PPa",
+      "dimensions": "855x855",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "basic",
+      "filename": "enemy_mouse_fast.png",
+      "drive_id": "1Eja2LsI25ZlGVFVJlg4wKURzJuyf17xv",
+      "dimensions": "921x921",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "basic",
+      "filename": "enemy_mouse_shield.png",
+      "drive_id": "1qsBwNv8OM1wMkEOMT8HTWTrb32l4dNjK",
+      "dimensions": "855x855",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "basic",
+      "filename": "enemy_mouse_bomb.png",
+      "drive_id": "1fOOJ5L5F9E4sMeWyAsgiUTjN93DcBDL2",
+      "dimensions": "946x946",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "advanced",
+      "filename": "enemy_mouse_mage.png",
+      "drive_id": "15wU2b8gc6T_Xqkh1EIKDVgUABcVNLHF0",
+      "dimensions": "858x858",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "advanced",
+      "filename": "enemy_mouse_ninja.png",
+      "drive_id": "10PczsbhqeH2KKzgs-N9X6s7txLiKLS0j",
+      "dimensions": "855x855",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "advanced",
+      "filename": "enemy_mouse_thief.png",
+      "drive_id": "1sippJ0nc0VPJA63GBod7tqR2WvdU3O2z",
+      "dimensions": "856x856",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "advanced",
+      "filename": "enemy_mouse_captain.png",
+      "drive_id": "1_SVHmNA0bHFnlous6cLYCiGSFCOfDTSe",
+      "dimensions": "819x819",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "enemies",
+      "subcategory": "elite",
+      "filename": "enemy_mouse_knight_elite.png",
+      "drive_id": "1TOSvdxqzP3box5s6BymBf-6VxEhofx-A",
+      "dimensions": "911x911",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "red_yarn",
+      "filename": "boss_red_yarn_main.png",
+      "drive_id": "1H24EZx2jlf-f9jDznitKNfFj8x-lW-hb",
+      "dimensions": "958x834",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "red_yarn",
+      "filename": "boss_red_yarn_enraged.png",
+      "drive_id": "1wPjbPER4NY2EzYGd6vGJdcOj4JH6L14v",
+      "dimensions": "966x855",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "red_yarn",
+      "filename": "boss_red_yarn_portrait.png",
+      "drive_id": "150kHjyL-_dlrc-zH3iefxCWuJP_IsvTF",
+      "dimensions": "1003x898",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_mouse_king.png",
+      "drive_id": "157_-qMy3gJWUT_54te8tmVD4_bzIZ_0G",
+      "dimensions": "931x935",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_mouse_general.png",
+      "drive_id": "1hUB0xgBYgOmBQPe2Gbnv3tL-W7_Vyl7C",
+      "dimensions": "903x880",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_yarn_golem.png",
+      "drive_id": "16ewIzvTCz-UZi0Hn-HOWoDEf5sl2lbRV",
+      "dimensions": "946x913",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_rat_pirate_captain.png",
+      "drive_id": "16VQock7R5qHKVIKK4H4PUUGcHw9Vmd3w",
+      "dimensions": "890x920",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_mouse_witch.png",
+      "drive_id": "1q4fTOwe2x_jgzAO5v0KkCWdMZE9wZPIY",
+      "dimensions": "823x883",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_mouse_mechanic.png",
+      "drive_id": "1lODNMBPThUprtbHV0WK2FY_V6qsrjwS0",
+      "dimensions": "931x931",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "bosses",
+      "subcategory": "other_bosses",
+      "filename": "boss_giant_cat_toy.png",
+      "drive_id": "1cLW1lQ_FWgP2fviidmLz7bv6UEth1huQ",
+      "dimensions": "1011x1011",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "common",
+      "filename": "weapon_cat_claws.png",
+      "drive_id": "1mraecw6A96qVOD9Rx9k1EPl0QlrZpzQM",
+      "dimensions": "762x815",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "common",
+      "filename": "weapon_yarn_ball.png",
+      "drive_id": "1bS8fEGGvLwCewMHsRRbl5PC6ja0TbF9v",
+      "dimensions": "916x768",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "common",
+      "filename": "weapon_feather_wand.png",
+      "drive_id": "1DIiriGUndVpFRdKry-xF7Yc2kjmh5oIX",
+      "dimensions": "886x886",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "common",
+      "filename": "weapon_fishbone_sword.png",
+      "drive_id": "1VfALjc3VL7AtxQc7zLdCBePGIWSivhXV",
+      "dimensions": "858x861",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "common",
+      "filename": "weapon_toy_hammer.png",
+      "drive_id": "1CsBZM318BwywvtB84wcfaf5ai8WdsjEP",
+      "dimensions": "835x858",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "rare",
+      "filename": "weapon_milk_bottle_blaster.png",
+      "drive_id": "1mqvl8vwtP05noHJznBwXT4ijQ2-2DFXi",
+      "dimensions": "714x800",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "rare",
+      "filename": "weapon_tuna_can_cannon.png",
+      "drive_id": "1Vxc6RKYjQQYWoyj4gXqY6t2SAg2ZIJJt",
+      "dimensions": "798x874",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "rare",
+      "filename": "weapon_laser_pointer.png",
+      "drive_id": "1bfxeqVKGHe1mnDdi2Rereb_xkjx00jRo",
+      "dimensions": "794x802",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "legendary",
+      "filename": "weapon_starlight_yarn_staff.png",
+      "drive_id": "17sSPSjy_cZ_2rFIr047A4m-ADjSZnJPs",
+      "dimensions": "901x908",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "weapons",
+      "subcategory": "legendary",
+      "filename": "weapon_royal_fishbone_greatsword.png",
+      "drive_id": "1gpFaK4RSIA-gUlQPXQyxGVXEXsjhfqke",
+      "dimensions": "970x969",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "floors",
+      "filename": "tile_floor_pink_stone.png",
+      "drive_id": "1rHCIaYD57ag4QjLhaE-LbCtJJ_hRiIbm",
+      "dimensions": "1024x1024",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "floors",
+      "filename": "tile_floor_cream_stone.png",
+      "drive_id": "1cjFAmg1uUqO5cbNVA-tfxReIGDmgkxPs",
+      "dimensions": "1024x1024",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "floors",
+      "filename": "tile_floor_purple_dungeon.png",
+      "drive_id": "1P-nx4vDSwPcjVVMc8yTlSvsxqzpr2jLu",
+      "dimensions": "1024x1024",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "floors",
+      "filename": "tile_floor_wood_planks.png",
+      "drive_id": "110mMICQn4Xg3b3Th-_zcLTcABCqU5w-f",
+      "dimensions": "1024x1024",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "floors",
+      "filename": "tile_floor_crystal_mint.png",
+      "drive_id": "1xSyOgH4jF3Gz8xINUr4hJPG9j0k47-q-",
+      "dimensions": "1024x1024",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "walls",
+      "filename": "tile_wall_purple_straight.png",
+      "drive_id": "1xxrYveDds5IUeuSSwUJuzI1TbC_cOVQe",
+      "dimensions": "896x656",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "walls",
+      "filename": "tile_wall_pink_corner.png",
+      "drive_id": "1ke-vkpYth2mWvTb4qCQdQVfs2sXJEPrn",
+      "dimensions": "832x702",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "walls",
+      "filename": "tile_wall_pillar.png",
+      "drive_id": "1yxUNaE1E1ybBDv4JekXQ-h3P1ONH5cvp",
+      "dimensions": "466x852",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "structures",
+      "filename": "struct_door_closed.png",
+      "drive_id": "1fqthqOpkwcwgX1kSbxOHHHz5XWB3uo5T",
+      "dimensions": "735x954",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "structures",
+      "filename": "struct_portal_dungeon.png",
+      "drive_id": "1OYpz6mrq6OswO_wbC8EJa_GUYDXLvhkk",
+      "dimensions": "784x929",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "decorations",
+      "filename": "prop_pink_mushroom.png",
+      "drive_id": "1ccvMweMlLjT2T4G5mnmCkK-ireYOQRUT",
+      "dimensions": "724x741",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "decorations",
+      "filename": "prop_mint_crystal.png",
+      "drive_id": "1fo077qdwb1wrNDI6FOGu_pTuVpJzVGsB",
+      "dimensions": "671x802",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "decorations",
+      "filename": "prop_wooden_barrel.png",
+      "drive_id": "1t8d6ckXtgZ7ManRdZXEA9X6LEdkicHlV",
+      "dimensions": "763x892",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "world_backgrounds",
+      "filename": "world1_pastel_dungeon.png",
+      "drive_id": "1KhxvRregWtDBOdMSJFRw3dvQRhAg9y8l",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "world_backgrounds",
+      "filename": "world2_mouse_territory.png",
+      "drive_id": "1Ye_8mZR74LAye_OPw2daZuPTvjgkt1aJ",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "world_backgrounds",
+      "filename": "world3_magical_underground.png",
+      "drive_id": "1Yx1hFhBsvx-h_L9jhsfOPRYd9-yqEK_d",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "world_backgrounds",
+      "filename": "world4_ancient_mouse_kingdom.png",
+      "drive_id": "13RQFwlLAZ7XOBbmZ1pcRB7M_Q0UxK3_J",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "environments",
+      "subcategory": "world_backgrounds",
+      "filename": "world5_mystical_yarn.png",
+      "drive_id": "1NhFmKcOnwcBhQEJ5K5w7-QBE3yYvoeTc",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "dungeon_rooms",
+      "subcategory": "combat",
+      "filename": "room_combat_basic.png",
+      "drive_id": "1-cSg5QtkdUeO2RDkiG3FwMuH9ESQVTk0",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "dungeon_rooms",
+      "subcategory": "treasure",
+      "filename": "room_treasure.png",
+      "drive_id": "17AqQbu1SWk-OCWEyol9JEZ36gwFfuKTh",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "dungeon_rooms",
+      "subcategory": "shop",
+      "filename": "room_shop.png",
+      "drive_id": "16vtqVptRXJdHOXSaQi7UZxYWPzkWGoFh",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "dungeon_rooms",
+      "subcategory": "boss",
+      "filename": "room_boss_arena.png",
+      "drive_id": "1xqU3WOpBZ3E3RGyOrcUVVEbj8j1E9wfy",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "dungeon_rooms",
+      "subcategory": "rest",
+      "filename": "room_rest.png",
+      "drive_id": "1PVxD44gMtNc1gSZr2h2m2TdJNBNmMg5s",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "dungeon_rooms",
+      "subcategory": "secret",
+      "filename": "room_secret.png",
+      "drive_id": "1LHmsnxtRAlcYtP1rOHunUlvCgT8pEkvo",
+      "dimensions": "1376x768",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "chests",
+      "filename": "obj_chest_closed.png",
+      "drive_id": "1_Y3Hc_tRezBgA2Dc8zWEc8aF4Whve9Ic",
+      "dimensions": "762x678",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "chests",
+      "filename": "obj_chest_open.png",
+      "drive_id": "1c5ilpTT-0cgnV133O4xJOPk2PyhFug9y",
+      "dimensions": "793x731",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "interactables",
+      "filename": "obj_shop_counter.png",
+      "drive_id": "15KZWGlGimWlqy_94agJZNQmVijRYUp8V",
+      "dimensions": "778x722",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "interactables",
+      "filename": "obj_weapon_stand.png",
+      "drive_id": "1MWxTzy-tlfTrYZgLF1O_w_O8exdyZu9Z",
+      "dimensions": "740x688",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "pickups",
+      "filename": "obj_health_pickup.png",
+      "drive_id": "1hdGvztskUQAmYzSKjI0YH19uGAhBU6fg",
+      "dimensions": "750x750",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "pickups",
+      "filename": "obj_exp_pickup.png",
+      "drive_id": "1ehf1XPb6SU-fCQ0clKP69h6KwPfXYhRN",
+      "dimensions": "796x796",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "objects",
+      "subcategory": "furniture",
+      "filename": "obj_checkpoint_statue.png",
+      "drive_id": "1Z3yO-zB06k5xhVssM6zYWK61fYGVzeif",
+      "dimensions": "802x802",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "currency",
+      "filename": "item_gold_coin.png",
+      "drive_id": "1ueR1i-AfOoySC0zwGb3C-MsQJz5y1ccJ",
+      "dimensions": "806x839",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "currency",
+      "filename": "item_treasure_bag.png",
+      "drive_id": "1VEJwm_T_ksPUtvxiGAEYsx6hT5HdRzfq",
+      "dimensions": "752x788",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "currency",
+      "filename": "item_coin_stack.png",
+      "drive_id": "1ISVBAxkUsRzzF9aKzBuhA53DF0FsqQ-M",
+      "dimensions": "843x843",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "consumables",
+      "filename": "item_fish_snack.png",
+      "drive_id": "17W3sLTdw5fH_xkAebFOK2CrDDuonLhZU",
+      "dimensions": "764x631",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "consumables",
+      "filename": "item_milk_bottle.png",
+      "drive_id": "1QaeVaKR5PQ0kjawS6KpIg2hL_4w7q8A8",
+      "dimensions": "835x835",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "collectibles",
+      "filename": "item_dungeon_key.png",
+      "drive_id": "1W4HzqFeE5Tv8Wfxdt7-LQ4uTz7XHdiiC",
+      "dimensions": "718x781",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "items",
+      "subcategory": "collectibles",
+      "filename": "item_rare_gem.png",
+      "drive_id": "1P88f9OkXdukmj1psvcM3W7fAjTtKx9Or",
+      "dimensions": "840x840",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "passive",
+      "filename": "skill_attack_speed.png",
+      "drive_id": "1pyrWxW4TaCOGGKAwWytcbQIQWZmYOZU-",
+      "dimensions": "776x776",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "passive",
+      "filename": "skill_damage_up.png",
+      "drive_id": "1ds7I4Klgw1CO8rbDaKs422mole7_xAUW",
+      "dimensions": "730x730",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "passive",
+      "filename": "skill_crit_chance.png",
+      "drive_id": "1x4a0Psd_-ifYNADJygKauFfV6VKXeUa5",
+      "dimensions": "869x869",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "passive",
+      "filename": "skill_move_speed.png",
+      "drive_id": "1__2DmTcsaLcu_Xu1eSRIS6R0ci7JyxtO",
+      "dimensions": "954x954",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "passive",
+      "filename": "skill_health_up.png",
+      "drive_id": "1gcEFLARtHRB6262lQj5fAjpSmLO-4dzU",
+      "dimensions": "818x818",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "passive",
+      "filename": "skill_shield.png",
+      "drive_id": "1abphoKZOWlRy4_D1NRqfi_-uLpisZaKr",
+      "dimensions": "804x804",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "active",
+      "filename": "skill_yarn_storm.png",
+      "drive_id": "1jIK1oBRx-YsEu107T0A_SBhOEyaD4xIF",
+      "dimensions": "828x828",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "major",
+      "filename": "skill_projectile_multishot.png",
+      "drive_id": "1KNo-vqvEwoc3-SV4PHXiZCetb2Duj7lb",
+      "dimensions": "920x920",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "icons",
+      "filename": "skill_locked_icon.png",
+      "drive_id": "1o91YjPzETtZmHDT1V7wbi5TJT3nM_E_Z",
+      "dimensions": "844x844",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "skills",
+      "subcategory": "icons",
+      "filename": "skill_frame_legendary.png",
+      "drive_id": "1aUSOFDH0_Wfs7awTm8KNkyrKGHoEk2HB",
+      "dimensions": "751x751",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "main_menu",
+      "filename": "ui_main_menu_bg.png",
+      "drive_id": "1FlOoRnZtWE3VYEdJYUZDvyQnpZvEOJoO",
+      "dimensions": "768x1376",
+      "format": "RGB PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "main_menu",
+      "filename": "ui_btn_play_pink.png",
+      "drive_id": "1rQ3eJq-_gjrwf4IwcNDftXLWZe5Tiq_0",
+      "dimensions": "742x455",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "main_menu",
+      "filename": "ui_btn_secondary_lavender.png",
+      "drive_id": "1WgDZ-cz1RydBlMrWDcMwTKQ2agOu4hpA",
+      "dimensions": "974x428",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "lobby",
+      "filename": "ui_lobby_player_slot.png",
+      "drive_id": "1H4nCQhp_orILud8JkdiuGUEVzG3wDH_s",
+      "dimensions": "751x1006",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "lobby",
+      "filename": "ui_ready_badge.png",
+      "drive_id": "19fprADfwIpOG3Txm1y4SIQMjI-W90YAb",
+      "dimensions": "918x920",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "character_selection",
+      "filename": "ui_char_card_frame.png",
+      "drive_id": "1aVvzFLaHaCJIYlAH60vSCPbTnkRWaSDN",
+      "dimensions": "764x1016",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "character_selection",
+      "filename": "ui_char_locked_frame.png",
+      "drive_id": "1JHaNMgVLjjeYmGdMXjvdmzzPiWPlXGLe",
+      "dimensions": "751x1073",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "character_selection",
+      "filename": "ui_stat_panel.png",
+      "drive_id": "1tD80eK8aTRWCkjzMVY0rAlq1lB0Ol6e5",
+      "dimensions": "974x458",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "gameplay",
+      "filename": "ui_hud_health_bar.png",
+      "drive_id": "1mLd3uZ7jCW8Vpmt9HM-fB28R3uPQ5QNV",
+      "dimensions": "1042x274",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "gameplay",
+      "filename": "ui_hud_exp_bar.png",
+      "drive_id": "1KWHw1bXYROp-7PKcwoW6RTGcnT8xownF",
+      "dimensions": "1043x297",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "gameplay",
+      "filename": "ui_hud_boss_health_bar.png",
+      "drive_id": "1L1NPMfBI1aFwdels0latmXPIxT47xtgb",
+      "dimensions": "1120x324",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "gameplay",
+      "filename": "ui_hud_weapon_slot.png",
+      "drive_id": "1PwfuawV-aU4ebo1P9ACCo2UWId140QIz",
+      "dimensions": "824x824",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "gameplay",
+      "filename": "ui_hud_minimap_frame.png",
+      "drive_id": "1GGdW9ELypnJsUUhOzCoDEEWS5i_3rzM1",
+      "dimensions": "842x841",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "gameplay",
+      "filename": "ui_hud_currency_pill.png",
+      "drive_id": "1EDEpfSBkgBRqNYud3MpauGMYvtYsCIzA",
+      "dimensions": "1042x356",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "results",
+      "filename": "ui_results_summary_panel.png",
+      "drive_id": "1_PlZhcWPxSCkT9ghr74wcvy2PD_9O346",
+      "dimensions": "690x1022",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "results",
+      "filename": "ui_btn_continue_mint.png",
+      "drive_id": "1xQvlDXpWivxtmBoGcPJqHVbInqsY31lN",
+      "dimensions": "1068x390",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "mathematics",
+      "filename": "ui_math_question_panel.png",
+      "drive_id": "1aDKB7IakDBNwY35_kiHNSkOwrSzTm933",
+      "dimensions": "1066x595",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "mathematics",
+      "filename": "ui_math_answer_btn.png",
+      "drive_id": "1n3q0l9Pcf2fFjwM3aqVx1HH_E-plwq3q",
+      "dimensions": "986x462",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "mathematics",
+      "filename": "ui_math_correct_indicator.png",
+      "drive_id": "1_ZqCKF1l990xonBTi8z7iOBWrbJZB2fT",
+      "dimensions": "764x734",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "mathematics",
+      "filename": "ui_math_incorrect_indicator.png",
+      "drive_id": "1TibbhEz-2fV3fYpO8LILix252qNTF5_n",
+      "dimensions": "686x711",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "mathematics",
+      "filename": "ui_math_reward_panel.png",
+      "drive_id": "19Q8PDMAbfHH63kxObi-lOQKYEdL6Mc7j",
+      "dimensions": "990x811",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "shop",
+      "filename": "ui_shop_panel.png",
+      "drive_id": "13nNvI9EsP7zoIEi79EXKeE4F4c6teT4s",
+      "dimensions": "752x1018",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "shop",
+      "filename": "ui_shop_item_card.png",
+      "drive_id": "1XZjTExn4FQNZWO-02VSqq8IZGlI4CLBZ",
+      "dimensions": "772x1026",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "ui",
+      "subcategory": "shop",
+      "filename": "ui_shop_buy_btn.png",
+      "drive_id": "1xj6VH6L5Y3djhS_qK5Nxh8hqh2cUOJtl",
+      "dimensions": "987x462",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_attack.png",
+      "drive_id": "1IVyYdml0ik-gRX3IzvUYZW2_Ijhn4zCi",
+      "dimensions": "716x723",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_defense.png",
+      "drive_id": "1X9nSghlBqmCqMQ7IDtf2cjblguzZDqUy",
+      "dimensions": "656x748",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_health.png",
+      "drive_id": "1BefYJmeu8BTXDyCsFkh1p5Mt9lBZotji",
+      "dimensions": "694x588",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_speed.png",
+      "drive_id": "1VogoP3rsRmmCY-kyWwiEZz1NK5QLk9mi",
+      "dimensions": "892x654",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_settings.png",
+      "drive_id": "1-hqUjFQxHz6OxdNX4SnZY3TnjeRajHVN",
+      "dimensions": "716x728",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_sound.png",
+      "drive_id": "1QlU4iIOko1rk2MVGMtg_IMEk6RdypSPT",
+      "dimensions": "794x610",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_multiplayer.png",
+      "drive_id": "1mEVbuRpp6mjtRVqZ3ysXmkt7Cin9gyqO",
+      "dimensions": "791x579",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_shop.png",
+      "drive_id": "14K6KnfBhf0DhTWgkgYaBIARJ__627wR3",
+      "dimensions": "721x719",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_mathematics.png",
+      "drive_id": "1LQF7Vs_9PJp23wa77lQOZt_sC2Fi1B1F",
+      "dimensions": "718x726",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "icons",
+      "subcategory": "root",
+      "filename": "icon_achievements.png",
+      "drive_id": "1JZowoaI-im6yBkBimDZtU6XFen2XkihD",
+      "dimensions": "682x756",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "npcs",
+      "subcategory": "root",
+      "filename": "npc_cat_merchant.png",
+      "drive_id": "11d8fACRkQ3ylEyUDngtsuIl-tJ5PGv8P",
+      "dimensions": "695x844",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "npcs",
+      "subcategory": "root",
+      "filename": "npc_cat_blacksmith.png",
+      "drive_id": "1bhuNnZdSSqLUoSMQ_3dMwp7bu8T50Brh",
+      "dimensions": "814x796",
+      "format": "RGBA PNG"
+    },
+    {
+      "category": "npcs",
+      "subcategory": "root",
+      "filename": "npc_mouse_merchant.png",
+      "drive_id": "1caYIYBSwrS1gkO4aDi3qAd--qT1ujS0Q",
+      "dimensions": "756x756",
+      "format": "RGBA PNG"
+    }
+  ]
+}
