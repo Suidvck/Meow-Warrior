@@ -1095,7 +1095,7 @@
       <div id="explainPenNote" style="font-size:11.5px;opacity:0.78;margin-bottom:6px;"></div>
       <div id="explainBody" class="explain-box"></div>
       <div class="explain-timer-track"><div id="explainTimerFill" class="explain-timer-fill"></div></div>
-      <button id="btnExplainSkip" class="btn btn-mint" style="width:100%;">ข้าม / ไปต่อเลย (3 วิ)</button>
+      <button id="btnExplainSkip" class="btn btn-mint" style="width:100%;">ข้าม / ไปต่อเลย (10 วิ)</button>
     </div>
   </div>
 
@@ -2095,7 +2095,7 @@
         fill.style.width = '100%';
         document.getElementById('mathExplainModal').classList.add('active');
 
-        const durationMs = 3000;
+        const durationMs = 10000;
         const startT = performance.now();
         const tick = (now) => {
           const elapsed = now - startT;
@@ -2735,17 +2735,17 @@
         document.getElementById('btnCoachSkip').style.display = 'none';
 
         if (stepName === 'move') {
-          coachStepTag.textContent = 'ด่านสอนเล่น · 1/4 เดิน';
+          coachStepTag.textContent = 'ด่านสอนเล่น · 1/3 เดิน';
           coachMsg.innerHTML = '<span class="coach-hand">👆</span> ลองเลื่อน <b>จอยซ้ายล่าง</b> (หรือ WASD) เพื่อเดิน!';
           coachHint.textContent = 'เดินนิดเดียวก็ผ่านเลย';
           positionSpotlight(document.getElementById('joyZone'), true);
         } else if (stepName === 'chest') {
-          coachStepTag.textContent = 'ด่านสอนเล่น · 2/4 เปิดหีบ';
+          coachStepTag.textContent = 'ด่านสอนเล่น · 2/3 เปิดหีบ';
           coachMsg.innerHTML = '<span class="coach-hand">📦</span> เดินไปใกล้ <b>หีบสมบัติ</b> แล้วแตะปุ่มนี้ (จะเปลี่ยนเป็นสีเขียวและไม่ยิงกระสุน)';
           coachHint.textContent = 'รับอาวุธใหม่จากหีบ';
           positionSpotlight(document.getElementById('btnAction'), true);
         } else if (stepName === 'combat') {
-          coachStepTag.textContent = 'ด่านสอนเล่น · 3/4 โจมตี & สกิล';
+          coachStepTag.textContent = 'ด่านสอนเล่น · 3/3 โจมตี & สกิล';
           coachMsg.innerHTML = '<span class="coach-hand">⚔️</span> กดค้าง <b>ปุ่มโจมตี</b> หรือแตะ <b>ปุ่มสกิลม่วง</b> เพื่อกำจัดหนูฝึกหัด 2 ตัว!';
           coachHint.textContent = 'เล็งให้อัตโนมัติ กดพร้อมเดินได้เลย';
           positionSpotlight(document.getElementById('btnAction'), true);

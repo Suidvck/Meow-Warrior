@@ -74,13 +74,18 @@ class MiniWSServer {
       const accept = crypto.createHash('sha1')
         .update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
         .digest('base64');
+      try { socket.setNoDelay(true); socket.setKeepAlive(true, 15000); } catch (_) {}
       socket.write(
         'HTTP/1.1 101 Switching Protocols\r\n' +
         'Upgrade: websocket\r\n' +
         'Connection: Upgrade\r\n' +
         `Sec-WebSocket-Accept: ${accept}\r\n\r\n`
       );
-      const client = { socket, id: null, roomCode: null, send: (obj) => this._sendFrame(socket, JSON.stringify(obj)) };
+      const client = {
+        socket, id: null, roomCode: null,
+        send: (obj) => this._sendFrame(socket, JSON.stringify(obj)),
+        sendRaw: (buf) => { if (!socket.destroyed) { try { socket.write(buf); } catch (_) {} } }
+      };
       this.clients.add(client);
       let buf = Buffer.alloc(0);
       socket.on('data', chunk => {
@@ -126,8 +131,7 @@ class MiniWSServer {
     });
   }
 
-  _sendFrame(socket, text) {
-    if (socket.destroyed) return;
+  static encodeFrame(text) {
     const data = Buffer.from(text, 'utf8');
     let header;
     if (data.length < 126) {
@@ -139,7 +143,12 @@ class MiniWSServer {
       header = Buffer.alloc(10);
       header[0] = 0x81; header[1] = 127; header.writeBigUInt64BE(BigInt(data.length), 2);
     }
-    try { socket.write(Buffer.concat([header, data])); } catch (_) {}
+    return Buffer.concat([header, data]);
+  }
+
+  _sendFrame(socket, text) {
+    if (socket.destroyed) return;
+    try { socket.write(MiniWSServer.encodeFrame(text)); } catch (_) {}
   }
 }
 
@@ -259,8 +268,12 @@ class AuthoritativeRoomServer {
   }
 
   broadcast(room, msg, excludeId = null) {
+    const frame = MiniWSServer.encodeFrame(JSON.stringify(msg));
     for (const [pid, client] of room.clients.entries()) {
-      if (pid !== excludeId) client.send(msg);
+      if (pid !== excludeId) {
+        if (client.sendRaw) client.sendRaw(frame);
+        else client.send(msg);
+      }
     }
   }
 }

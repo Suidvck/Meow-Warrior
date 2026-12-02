@@ -208,8 +208,35 @@
       });
       this.mp.on('host_snapshot', snap => {
         if (!snap || !this.running || this.mp.isHost) return;
-        if (snap.enemies) this.enemies = snap.enemies;
-        if (snap.boss !== undefined) this.boss = snap.boss;
+        if (Array.isArray(snap.enemies)) {
+          const prevMap = new Map(this.enemies.map(e => [e.id, e]));
+          this.enemies = snap.enemies.map(se => {
+            const cur = prevMap.get(se.id);
+            const tpl = ENEMIES[se.type] || ENEMIES.mouse_bandit;
+            if (cur) {
+              cur.tx = se.x; cur.ty = se.y;
+              cur.hp = se.hp; cur.maxHp = se.maxHp;
+              if (Math.hypot(cur.x - se.x, cur.y - se.y) > 220) { cur.x = se.x; cur.y = se.y; }
+              return cur;
+            }
+            return { ...tpl, ...se, tx: se.x, ty: se.y, vx: 0, vy: 0, hitFlash: 0, phaseT: 0 };
+          });
+        }
+        if (snap.boss === null) {
+          this.boss = null;
+        } else if (snap.boss) {
+          if (this.boss && this.boss.id === snap.boss.id) {
+            this.boss.tx = snap.boss.x; this.boss.ty = snap.boss.y;
+            this.boss.hp = snap.boss.hp; this.boss.maxHp = snap.boss.maxHp;
+            this.boss.enraged = !!snap.boss.enraged;
+            if (Math.hypot(this.boss.x - snap.boss.x, this.boss.y - snap.boss.y) > 240) {
+              this.boss.x = snap.boss.x; this.boss.y = snap.boss.y;
+            }
+          } else {
+            const bTpl = BOSSES.find(b => b.id === snap.boss.id) || BOSSES[0];
+            this.boss = { ...bTpl, ...snap.boss, tx: snap.boss.x, ty: snap.boss.y, vx: 0, vy: 0, hitFlash: 0, rot: 0 };
+          }
+        }
         if (snap.roomLocks && this.dungeon) {
           for (const [k, st] of Object.entries(snap.roomLocks)) {
             if (this.dungeon.rooms[k]) {
@@ -222,7 +249,19 @@
       });
       this.mp.on('remote_player_state', st => {
         if (!st || st.id === this.mp.playerId) return;
-        this.remotePlayers.set(st.id, { ...st, lastSeen: performance.now() });
+        const prev = this.remotePlayers.get(st.id);
+        if (prev) {
+          prev.tx = st.x; prev.ty = st.y;
+          prev.hp = st.hp; prev.maxHp = st.maxHp;
+          prev.lives = st.lives; prev.downed = st.downed; prev.eliminated = st.eliminated;
+          if (st.name) prev.name = st.name;
+          if (st.sprite) prev.sprite = st.sprite;
+          if (st.stickers) prev.stickers = st.stickers;
+          if (Math.hypot(prev.x - st.x, prev.y - st.y) > 240) { prev.x = st.x; prev.y = st.y; }
+          prev.lastSeen = performance.now();
+        } else {
+          this.remotePlayers.set(st.id, { ...st, tx: st.x, ty: st.y, lastSeen: performance.now() });
+        }
       });
       this.mp.on('shared_reward', ({ exp, coins }) => this._addSharedRewardsLocal(exp, coins));
       this.mp.on('team_math_effect', correct => this._applyTeamMathEffect(correct));
@@ -481,16 +520,15 @@
         }
       } else if (this.tutStep === 2) {
         if (this.enemies.length === 0) {
-          this.tutStep = 3;
+          this.tutStep = 4;
           this.audio.play('clear');
-          // Pop up 1 super-easy True/False combat theory question!
-          this.combatMathActive = {
-            id: 'tut_tf_1', level: 'ม.4', topic: 'เซต', tier: 'combat',
-            q: 'เซตว่าง (∅) ไม่มีสมาชิกเลยแม้แต่ตัวเดียว',
-            choices: ['ถูก', 'ผิด'], ans: 0
-          };
-          this.ui.onShowCombatMath && this.ui.onShowCombatMath(this.combatMathActive);
-          this.ui.onTutorialStep && this.ui.onTutorialStep('math');
+          this.addFloat(this.player.x, this.player.y - 40, 'ผ่านด่านสอนเล่นเรียบร้อย!', '#FDE047', true);
+          setTimeout(() => {
+            if (this.isTutorial) {
+              this.stopTutorialRun(true);
+              this.ui.onTutorialComplete && this.ui.onTutorialComplete();
+            }
+          }, 950);
         }
       } else if (this.tutStep === 3) {
         if (!this.combatMathActive) {
@@ -1210,30 +1248,57 @@
       this.camX += (this.player.x - this.camX) * lerp;
       this.camY += (this.player.y - this.camY) * lerp;
 
-      // Combat Math trigger during active locked combat
-      const inCombat = !!(this.activeCombatRoom && this.activeCombatRoom.locked && (this.enemies.length > 0 || this.boss));
-      if (inCombat && !this.combatMathActive && !this.player.downed && !this.player.eliminated) {
-        this.combatMathCooldown -= dt;
-        if (this.combatMathCooldown <= 0) {
-          this.combatMathActive = root.MeowMath.getQuestion('combat', this.world, this.mathConfig);
-          this.ui.onShowCombatMath && this.ui.onShowCombatMath(this.combatMathActive);
+      // Real-time mid-combat math disabled per user preference (math appears at portals & shops)
+
+      // Smooth 60 FPS client-side interpolation for remote teammates (eliminates network stutter!)
+      if (this.isMultiplayer && this.remotePlayers.size > 0) {
+        const rLerp = Math.min(1, dt * 15);
+        for (const rp of this.remotePlayers.values()) {
+          if (rp.tx !== undefined) rp.x += (rp.tx - rp.x) * rLerp;
+          if (rp.ty !== undefined) rp.y += (rp.ty - rp.y) * rLerp;
         }
       }
 
-      if (this.isMultiplayer && performance.now() - this.lastSyncSent > 66) {
+      if (this.isMultiplayer && performance.now() - this.lastSyncSent > 85) {
         this.lastSyncSent = performance.now();
-        this.mp.broadcastPlayerState({
-          id: this.player.id, name: this.player.name, sprite: this.player.sprite,
-          cosmeticId: this.player.cosmeticId, stickers: this.player.stickers, x: this.player.x, y: this.player.y,
-          hp: this.player.hp, maxHp: this.player.maxHp, lives: this.player.lives,
-          downed: this.player.downed, eliminated: this.player.eliminated
-        });
+        this._syncTick = (this._syncTick || 0) + 1;
+        const sendFullMeta = (this._syncTick % 15 === 1);
+        const pState = {
+          id: this.player.id,
+          x: Math.round(this.player.x),
+          y: Math.round(this.player.y),
+          hp: Math.round(this.player.hp),
+          maxHp: this.player.maxHp,
+          lives: this.player.lives,
+          downed: this.player.downed,
+          eliminated: this.player.eliminated
+        };
+        if (sendFullMeta) {
+          pState.name = this.player.name;
+          pState.sprite = this.player.sprite;
+          pState.cosmeticId = this.player.cosmeticId;
+          pState.stickers = this.player.stickers;
+        }
+        this.mp.broadcastPlayerState(pState);
         if (this.mp.isHost) {
+          const compactEnemies = this.enemies.map(e => ({
+            id: e.id, type: e.id_type || e.sprite?.replace('enemy_', '') || 'mouse_bandit',
+            sprite: e.sprite, x: Math.round(e.x), y: Math.round(e.y),
+            hp: Math.round(e.hp), maxHp: e.maxHp, radius: e.radius
+          }));
+          const compactBoss = this.boss ? {
+            id: this.boss.id, sprite: this.boss.sprite, enragedSprite: this.boss.enragedSprite,
+            name: this.boss.name, x: Math.round(this.boss.x), y: Math.round(this.boss.y),
+            hp: Math.round(this.boss.hp), maxHp: this.boss.maxHp,
+            radius: this.boss.radius, enraged: !!this.boss.enraged
+          } : null;
           const roomLocks = {};
           for (const [k, r] of Object.entries(this.dungeon.rooms)) {
-            roomLocks[k] = { locked: r.locked, cleared: r.cleared, portalActive: r.portalActive };
+            if (r.locked || r.cleared || r.portalActive) {
+              roomLocks[k] = { locked: r.locked, cleared: r.cleared, portalActive: r.portalActive };
+            }
           }
-          this.mp.broadcastHostSnapshot({ enemies: this.enemies, boss: this.boss, roomLocks });
+          this.mp.broadcastHostSnapshot({ enemies: compactEnemies, boss: compactBoss, roomLocks });
         }
       }
 
@@ -1724,6 +1789,15 @@
     }
 
     _updateEnemies(dt) {
+      if (this.isMultiplayer && !this.mp.isHost) {
+        const eLerp = Math.min(1, dt * 14);
+        for (const e of this.enemies) {
+          if (e.tx !== undefined) e.x += (e.tx - e.x) * eLerp;
+          if (e.ty !== undefined) e.y += (e.ty - e.y) * eLerp;
+          if (e.hitFlash > 0) e.hitFlash -= dt;
+        }
+        return;
+      }
       const p = this.player;
       const arena = this.activeCombatRoom;
       for (let i = this.enemies.length - 1; i >= 0; i--) {
@@ -1797,8 +1871,16 @@
 
     _updateBoss(dt) {
       const b = this.boss;
+      if (!b) return;
+      if (this.isMultiplayer && !this.mp.isHost) {
+        const bLerp = Math.min(1, dt * 14);
+        if (b.tx !== undefined) b.x += (b.tx - b.x) * bLerp;
+        if (b.ty !== undefined) b.y += (b.ty - b.y) * bLerp;
+        if (b.hitFlash > 0) b.hitFlash -= dt;
+        return;
+      }
       const arena = this.activeCombatRoom;
-      if (!b || !arena) return;
+      if (!arena) return;
       if (b.hp <= 0) {
         this.bossesDefeated++;
         this._creditSharedReward(`boss_${this.world}_${this.stage}`, b.exp, b.coins);
