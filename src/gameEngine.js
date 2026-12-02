@@ -150,16 +150,44 @@
 
     _preloadImages() {
       const bundle = root.MEOW_ASSETS || {};
+      const sheets = root.MEOW_SHEETS || {};
+      this._deferredImages = [];
+      const deferRe = /^(enemy_|boss_|weapon_|prop_|struct_|tile_|combat_)/;
       for (const [key, src] of Object.entries(bundle)) {
         const img = new Image();
-        img.src = src;
         this.images[key] = img;
+        if (deferRe.test(key)) this._deferredImages.push({ img, src });
+        else img.src = src;
       }
-      const sheets = root.MEOW_SHEETS || {};
       for (const [key, meta] of Object.entries(sheets)) {
         const img = new Image();
-        img.src = meta.src;
         this.sheets[key] = { ...meta, img };
+        this._deferredImages.push({ img, src: meta.src });
+      }
+      this._scheduleDeferredPreload();
+    }
+
+    _scheduleDeferredPreload() {
+      const list = this._deferredImages || [];
+      const run = () => {
+        let i = 0;
+        const step = () => {
+          for (let n = 0; n < 4 && i < list.length; n++, i++) list[i].img.src = list[i].src;
+          if (i < list.length) setTimeout(step, 200);
+        };
+        step();
+      };
+      const start = () => {
+        if (root.requestIdleCallback) root.requestIdleCallback(run, { timeout: 2500 });
+        else setTimeout(run, 800);
+      };
+      if (document.readyState === 'complete') start();
+      else root.addEventListener('load', start, { once: true });
+    }
+
+    _flushDeferredImages() {
+      for (const d of this._deferredImages || []) {
+        if (!d.img.src) d.img.src = d.src;
       }
     }
 
@@ -244,6 +272,7 @@
     }
 
     startRun(isMultiplayer = false, syncedDungeon = null, opts = {}) {
+      this._flushDeferredImages();
       this.isTutorial = false;
       this.isMultiplayer = isMultiplayer;
       this._syncedDungeon = syncedDungeon;

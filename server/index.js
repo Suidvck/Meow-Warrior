@@ -3,6 +3,7 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PUBLIC_ROOT = path.join(__dirname, '..');
 const MIME = {
@@ -45,6 +46,16 @@ function serveStatic(req, res) {
     const type = MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
     const headers = { 'Content-Type': type, 'Content-Length': stat.size };
     if (pathname.startsWith('/assets/')) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+    else if (type.startsWith('text/') || type.includes('javascript') || type.includes('json')) headers['Cache-Control'] = 'no-cache';
+    else headers['Cache-Control'] = 'public, max-age=3600';
+    const compressible = /^(text\/|application\/(javascript|json|manifest)|image\/svg)/.test(type);
+    if (compressible && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      headers['Content-Encoding'] = 'gzip';
+      headers['Vary'] = 'Accept-Encoding';
+      delete headers['Content-Length'];
+      res.writeHead(200, headers);
+      return fs.createReadStream(filePath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    }
     res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);
   });
